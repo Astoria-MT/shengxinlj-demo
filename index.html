@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>省心旅居 — 长者康养旅居小程序 产品演示</title>
+<style>
+/* ============ Reset & Base ============ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:16px; scroll-behavior:smooth; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif; color:#1A2233; background:#F5F8FC; overflow-x:hidden; line-height:1.6; }
+a { text-decoration:none; color:inherit; }
+button { border:none; cursor:pointer; font-family:inherit; }
+
+/* ============ CSS Variables ============ */
+:root {
+  --brand: #5B8DEF;
+  --brand-dark: #4A7CD5;
+  --mint: #7ECFB5;
+  --warm: #F0975C;
+  --bg: #F5F8FC;
+  --surface: #FFFFFF;
+  --text-primary: #1A2233;
+  --text-secondary: #4F5B6E;
+  --text-muted: #8E98A8;
+  --shadow-sm: 0 2px 8px rgba(91,141,239,0.08);
+  --shadow-md: 0 8px 24px rgba(91,141,239,0.12);
+  --shadow-lg: 0 16px 48px rgba(91,141,239,0.16);
+  --radius: 16px;
+  --radius-lg: 24px;
+  --gradient: linear-gradient(135deg, #5B8DEF 0%, #4A7CD5 40%, #7ECFB5 100%);
+  --gradient-h: linear-gradient(90deg, #5B8DEF, #7ECFB5);
+}
+
+/* ============ Navigation ============ */
+.top-nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  height:64px; background:rgba(255,255,255,0.85); backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(91,141,239,0.08);
+  display:flex; align-items:center; justify-content:space-between; padding:0 40px;
+}
+.nav-brand { display:flex; align-items:center; gap:10px; }
+.nav-logo { width:36px; height:36px; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.nav-logo img { width:100%; height:100%; object-fit:cover; }
+.nav-title { font-size:17px; font-weight:700; color:var(--text-primary); }
+.nav-title span { color:var(--brand); }
+.nav-links { display:flex; gap:6px; }
+.nav-link { padding:8px 16px; border-radius:20px; font-size:14px; font-weight:500; color:var(--text-secondary); transition:all .3s; cursor:pointer; background:transparent; }
+.nav-link:hover, .nav-link.active { background:var(--brand); color:#fff; }
+
+/* ============ Hero Section ============ */
+.hero {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(160deg, #EBF2FF 0%, #F5F8FC 40%, #E8F6F0 100%);
+  position:relative; overflow:hidden; padding:80px 40px 40px;
+}
+.hero::before {
+  content:''; position:absolute; width:600px; height:600px; border-radius:50%;
+  background:radial-gradient(circle, rgba(91,141,239,0.08), transparent 70%);
+  top:-100px; right:-100px;
+}
+.hero::after {
+  content:''; position:absolute; width:400px; height:400px; border-radius:50%;
+  background:radial-gradient(circle, rgba(126,207,181,0.1), transparent 70%);
+  bottom:-80px; left:-80px;
+}
+.hero-inner { max-width:900px; text-align:center; position:relative; z-index:1; }
+.hero-badge { display:inline-flex; align-items:center; gap:8px; padding:8px 20px; border-radius:24px; background:rgba(91,141,239,0.1); color:var(--brand); font-size:14px; font-weight:600; margin-bottom:24px; }
+.hero-badge .dot { width:8px; height:8px; border-radius:50%; background:var(--mint); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+.hero h1 { font-size:52px; font-weight:800; line-height:1.2; margin-bottom:20px; letter-spacing:-1px; }
+.hero h1 .grad { background:var(--gradient-h); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero .subtitle { font-size:20px; color:var(--text-secondary); line-height:1.7; max-width:680px; margin:0 auto 40px; }
+.hero-stats { display:flex; justify-content:center; gap:48px; margin-top:48px; }
+.hero-stat { text-align:center; }
+.hero-stat .num { font-size:40px; font-weight:800; color:var(--brand); }
+.hero-stat .num .unit { font-size:18px; font-weight:500; }
+.hero-stat .label { font-size:14px; color:var(--text-muted); margin-top:4px; }
+.hero-credit { margin-top:32px; font-size:13px; color:var(--text-muted); letter-spacing:0.5px; opacity:0.6; }
+.hero-cta { display:inline-flex; align-items:center; gap:8px; padding:16px 36px; border-radius:32px; background:var(--gradient); color:#fff; font-size:17px; font-weight:600; box-shadow:0 8px 32px rgba(91,141,239,0.3); transition:all .3s; cursor:pointer; margin-top:12px; }
+.hero-cta:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(91,141,239,0.4); }
+
+/* ============ Section Commons ============ */
+.section { padding:100px 40px; max-width:1200px; margin:0 auto; }
+.section-header { text-align:center; margin-bottom:64px; }
+.section-header .tag { display:inline-flex; align-items:center; gap:6px; padding:6px 16px; border-radius:20px; font-size:13px; font-weight:600; margin-bottom:16px; }
+.section-header h2 { font-size:40px; font-weight:800; line-height:1.25; margin-bottom:16px; }
+.section-header .desc { font-size:17px; color:var(--text-secondary); max-width:600px; margin:0 auto; line-height:1.7; }
+.tag-blue { background:rgba(91,141,239,0.1); color:var(--brand); }
+.tag-green { background:rgba(126,207,181,0.15); color:#3BA88C; }
+.tag-orange { background:rgba(240,151,92,0.12); color:#C87530; }
+
+/* ============ 1. Background ============ */
+.bg-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; margin-top:48px; }
+.bg-card { background:var(--surface); border-radius:var(--radius-lg); padding:36px; box-shadow:var(--shadow-sm); transition:all .3s; border:1px solid rgba(91,141,239,0.06); }
+.bg-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); }
+.bg-card .icon { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:20px; }
+.bg-card h3 { font-size:20px; font-weight:700; margin-bottom:10px; }
+.bg-card p { font-size:15px; color:var(--text-secondary); line-height:1.7; }
+.bg-card .stat { font-size:32px; font-weight:800; color:var(--brand); margin:12px 0 4px; }
+.bg-card .stat-label { font-size:13px; color:var(--text-muted); }
+.icon-blue { background:rgba(91,141,239,0.1); }
+.icon-green { background:rgba(126,207,181,0.15); }
+.icon-orange { background:rgba(240,151,92,0.12); }
+.bg-quote { margin-top:48px; padding:40px; border-radius:var(--radius-lg); background:var(--gradient); color:#fff; position:relative; overflow:hidden; }
+.bg-quote::after { content:''; position:absolute; right:-40px; top:-40px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.08); }
+.bg-quote p { font-size:20px; font-weight:600; line-height:1.7; position:relative; z-index:1; }
+.bg-quote .source { font-size:14px; opacity:0.8; margin-top:12px; }
+
+/* ============ 2. Pain Points ============ */
+.pain-columns { display:grid; grid-template-columns:repeat(3, 1fr); gap:32px; margin-top:48px; }
+.pain-col { background:var(--surface); border-radius:var(--radius-lg); padding:36px; box-shadow:var(--shadow-sm); border:1px solid rgba(91,141,239,0.06); }
+.pain-col .col-header { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+.pain-col .col-icon { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+.pain-col .col-title { font-size:18px; font-weight:700; }
+.pain-item { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-bottom:1px solid rgba(0,0,0,0.04); }
+.pain-item:last-child { border-bottom:none; }
+.pain-item .x { width:24px; height:24px; border-radius:8px; background:rgba(235,87,87,0.1); color:#EB5757; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; flex-shrink:0; margin-top:2px; }
+.pain-item .text { font-size:15px; color:var(--text-secondary); line-height:1.6; }
+.pain-item .text strong { color:var(--text-primary); font-weight:600; }
+
+/* ============ 3. Six Elements - ADVANCED VISUALIZATION ============ */
+.elements-container { margin-top:48px; position:relative; }
+.elements-container::before {
+  content:''; position:absolute; left:50%; top:0; bottom:0; width:2px;
+  background:linear-gradient(180deg, var(--brand), var(--mint), var(--warm), var(--brand));
+  opacity:0.15; transform:translateX(-50%);
+}
+.elements-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; position:relative; z-index:1; }
+.elem-card {
+  background:var(--surface); border-radius:var(--radius-lg); padding:36px;
+  box-shadow:var(--shadow-sm); transition:all .4s cubic-bezier(0.4,0,0.2,1);
+  border:1px solid rgba(91,141,239,0.06); cursor:pointer; position:relative; overflow:hidden;
+}
+.elem-card:hover {
+  transform:translateY(-8px) scale(1.02); box-shadow:var(--shadow-lg);
+  border-color:rgba(91,141,239,0.2);
+}
+.elem-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:var(--gradient); opacity:0; transition:opacity .3s;
+}
+.elem-card:hover::before { opacity:1; }
+.elem-card .enum {
+  font-size:80px; font-weight:900; line-height:1;
+  background:var(--gradient-h); -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent; background-clip:text;
+  opacity:0.12; position:absolute; top:8px; right:12px;
+}
+.elem-card h3 { font-size:22px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:12px; position:relative; z-index:1; }
+.elem-card h3 .el-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.elem-card .sub { font-size:15px; color:var(--text-muted); margin-bottom:18px; position:relative; z-index:1; }
+.elem-card ul { list-style:none; position:relative; z-index:1; }
+.elem-card li { font-size:15px; color:var(--text-secondary); padding:7px 0; padding-left:24px; position:relative; line-height:1.6; }
+.elem-card li::before { content:'✓'; position:absolute; left:0; color:var(--mint); font-weight:700; }
+.elem-card .flow-connector {
+  position:absolute; bottom:-24px; left:50%; transform:translateX(-50%);
+  width:2px; height:24px; background:var(--gradient); opacity:0;
+  transition:opacity .3s;
+}
+.elem-card:hover .flow-connector { opacity:0.4; }
+
+/* Element color themes */
+.el-value .el-icon { background:rgba(91,141,239,0.1); }
+.el-service .el-icon { background:rgba(126,207,181,0.15); }
+.el-data .el-icon { background:rgba(240,151,92,0.12); }
+.el-compute .el-icon { background:rgba(155,89,182,0.1); }
+.el-eco .el-icon { background:rgba(52,152,219,0.1); }
+.el-ops .el-icon { background:rgba(231,76,60,0.08); }
+
+/* Six Elements Summary Flow */
+.elements-summary {
+  margin-top:48px; padding:32px; border-radius:var(--radius-lg);
+  background:linear-gradient(135deg, rgba(91,141,239,0.05), rgba(126,207,181,0.05));
+  border:1px solid rgba(91,141,239,0.08); position:relative; overflow:hidden;
+}
+.elements-summary::before {
+  content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background:radial-gradient(circle at 30% 50%, rgba(91,141,239,0.04), transparent 50%),
+             radial-gradient(circle at 70% 50%, rgba(126,207,181,0.04), transparent 50%);
+}
+.flow-track {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; position:relative; z-index:1; flex-wrap:wrap;
+}
+.flow-node {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:16px 20px; min-width:120px; text-align:center;
+}
+.flow-node .fn-dot {
+  width:56px; height:56px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; box-shadow:0 6px 18px rgba(91,141,239,0.18);
+  transition:all .3s;
+}
+.flow-node:hover .fn-dot { transform:scale(1.18); }
+.flow-node .fn-label { font-size:16px; font-weight:700; color:var(--text-primary); }
+.flow-node .fn-desc { font-size:13px; color:var(--text-muted); line-height:1.4; }
+.flow-arrow-h { font-size:24px; color:var(--brand); opacity:0.35; }
+
+/* ============ 4. Agent Architecture - ADVANCED ============ */
+.agent-section { background:linear-gradient(180deg, #EBF2FF 0%, #F5F8FC 100%); }
+
+/* 4a. Overall Architecture */
+.arch-container { max-width:1000px; margin:48px auto 0; position:relative; }
+.arch-svg-container { width:100%; height:520px; position:relative; }
+.arch-svg-container svg { width:100%; height:100%; }
+.arch-master-node {
+  cursor:pointer; transition:all .3s;
+}
+.arch-master-node:hover { filter:brightness(1.1); }
+.arch-sub-node {
+  cursor:pointer; transition:all .3s;
+}
+.arch-sub-node:hover { filter:brightness(1.05); transform:scale(1.02); }
+.arch-label { font-size:13px; font-weight:700; fill:#fff; text-anchor:middle; pointer-events:none; }
+.arch-sublabel { font-size:10px; fill:rgba(255,255,255,0.85); text-anchor:middle; pointer-events:none; }
+.arch-sub-title { font-size:11px; font-weight:700; fill:var(--text-primary); text-anchor:middle; pointer-events:none; }
+.arch-sub-desc { font-size:9px; fill:var(--text-muted); text-anchor:middle; pointer-events:none; }
+.flow-particle { animation:flowMove 2s linear infinite; }
+@keyframes flowMove {
+  0% { offset-distance:0%; opacity:0; }
+  10% { opacity:1; }
+  90% { opacity:1; }
+  100% { offset-distance:100%; opacity:0; }
+}
+
+/* Architecture Description Panel */
+.arch-desc-panel {
+  max-width:800px; margin:32px auto 0; padding:24px 32px;
+  background:var(--surface); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm); border:1px solid rgba(91,141,239,0.08);
+}
+.arch-desc-panel h4 { font-size:16px; font-weight:700; margin-bottom:12px; color:var(--text-primary); }
+.arch-desc-panel p { font-size:14px; color:var(--text-secondary); line-height:1.7; }
+.arch-desc-panel .arch-stats {
+  display:flex; gap:32px; margin-top:16px; padding-top:16px;
+  border-top:1px solid rgba(0,0,0,0.04);
+}
+.arch-desc-panel .arch-stat { text-align:center; }
+.arch-desc-panel .arch-stat .num { font-size:28px; font-weight:800; color:var(--brand); }
+.arch-desc-panel .arch-stat .label { font-size:12px; color:var(--text-muted); }
+
+/* 4b. Orchestration Flow */
+.orch-section { max-width:1000px; margin:64px auto 0; }
+.orch-title { text-align:center; font-size:20px; font-weight:700; margin-bottom:40px; color:var(--text-primary); }
+.orch-timeline { display:flex; align-items:flex-start; gap:0; position:relative; }
+.orch-step { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 8px; position:relative; cursor:pointer; }
+.orch-step .step-circle {
+  width:44px; height:44px; border-radius:50%; background:var(--surface);
+  border:3px solid rgba(91,141,239,0.2); display:flex; align-items:center; justify-content:center;
+  font-size:15px; font-weight:800; color:var(--brand); transition:all .3s;
+  position:relative; z-index:2;
+}
+.orch-step:hover .step-circle, .orch-step.active .step-circle {
+  background:var(--gradient); border-color:transparent; color:#fff;
+  box-shadow:0 4px 16px rgba(91,141,239,0.3);
+}
+.orch-step .step-title { font-size:13px; font-weight:700; margin-top:12px; color:var(--text-primary); }
+.orch-step .step-sub { font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.4; }
+.orch-connector {
+  position:absolute; top:22px; left:50%; right:-50%; height:3px;
+  background:linear-gradient(90deg, rgba(91,141,239,0.2), rgba(126,207,181,0.2));
+  z-index:1;
+}
+.orch-step:last-child .orch-connector { display:none; }
+.orch-step.active .orch-connector {
+  background:linear-gradient(90deg, var(--brand), var(--mint));
+}
+
+/* Orchestration Detail */
+.orch-detail {
+  max-width:800px; margin:32px auto 0; padding:24px 32px;
+  background:var(--surface); border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm); border:1px solid rgba(91,141,239,0.08);
+  display:none;
+}
+.orch-detail.active { display:block; animation:fadeIn .4s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.orch-detail h4 { font-size:16px; font-weight:700; margin-bottom:8px; }
+.orch-detail p { font-size:14px; color:var(--text-secondary); line-height:1.7; }
+.orch-detail .detail-tags { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.orch-detail .dtag { padding:4px 12px; border-radius:8px; font-size:12px; font-weight:600; background:rgba(91,141,239,0.08); color:var(--brand); }
+
+/* 4c. Sub-Agent Internal Architecture */
+.subagent-section { max-width:1100px; margin:64px auto 0; }
+.subagent-tabs { display:flex; gap:8px; justify-content:center; margin-bottom:32px; flex-wrap:wrap; }
+.subagent-tab {
+  padding:10px 20px; border-radius:24px; font-size:14px; font-weight:600;
+  background:var(--surface); color:var(--text-secondary); cursor:pointer;
+  box-shadow:var(--shadow-sm); border:1px solid rgba(91,141,239,0.06);
+  transition:all .3s; display:flex; align-items:center; gap:6px;
+}
+.subagent-tab:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+.subagent-tab.active { background:var(--gradient); color:#fff; border-color:transparent; }
+
+.subagent-detail { display:none; }
+.subagent-detail.active { display:block; animation:fadeIn .4s ease; }
+
+.pipeline-container {
+  background:var(--surface); border-radius:var(--radius-lg); padding:32px;
+  box-shadow:var(--shadow-sm); border:1px solid rgba(91,141,239,0.08);
+}
+.pipeline-header { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+.pipeline-header .ph-icon { width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+.pipeline-header .ph-info h4 { font-size:18px; font-weight:700; }
+.pipeline-header .ph-info p { font-size:13px; color:var(--text-muted); }
+
+.pipeline-flow { display:flex; flex-direction:column; gap:0; }
+.pipe-step {
+  display:flex; gap:16px; position:relative; padding-bottom:24px;
+}
+.pipe-step:last-child { padding-bottom:0; }
+.pipe-step::before {
+  content:''; position:absolute; left:19px; top:40px; width:2px; height:calc(100% - 24px);
+  background:linear-gradient(180deg, var(--brand), var(--mint)); opacity:0.3;
+}
+.pipe-step:last-child::before { display:none; }
+.pipe-step .ps-num {
+  width:40px; height:40px; border-radius:50%; background:var(--gradient);
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700; flex-shrink:0; position:relative; z-index:1;
+}
+.pipe-step .ps-content { flex:1; padding-top:6px; }
+.pipe-step .ps-title { font-size:15px; font-weight:700; margin-bottom:4px; }
+.pipe-step .ps-desc { font-size:13px; color:var(--text-secondary); line-height:1.6; }
+.pipe-step .ps-tags { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.pipe-step .ps-tag { padding:3px 10px; border-radius:6px; font-size:11px; font-weight:600; }
+.pipe-step .ps-tag.blue { background:rgba(91,141,239,0.1); color:var(--brand); }
+.pipe-step .ps-tag.green { background:rgba(126,207,181,0.15); color:#3BA88C; }
+.pipe-step .ps-tag.red { background:rgba(235,87,87,0.08); color:#EB5757; }
+.pipe-step .ps-tag.orange { background:rgba(240,151,92,0.12); color:#C87530; }
+
+/* User scenario card */
+.ps-scenario {
+  margin-top:10px; padding:12px 16px; border-radius:10px;
+  background:linear-gradient(135deg, rgba(91,141,239,0.04), rgba(126,207,181,0.04));
+  border:1px solid rgba(91,141,239,0.08); position:relative;
+}
+.ps-scenario .ps-sc-label {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:10px; font-weight:700; color:var(--brand); text-transform:uppercase;
+  letter-spacing:0.5px; margin-bottom:6px;
+  padding:2px 8px; border-radius:4px; background:rgba(91,141,239,0.08);
+}
+.ps-scenario .ps-sc-text {
+  font-size:12px; color:var(--text-secondary); line-height:1.7;
+}
+.ps-scenario .ps-sc-text strong { color:var(--text-primary); font-weight:600; }
+.ps-scenario .ps-sc-text .highlight { color:var(--brand); font-weight:600; }
+
+/* Orch detail scenario */
+.orch-detail .scenario-box {
+  margin-top:16px; padding:14px 18px; border-radius:12px;
+  background:linear-gradient(135deg, rgba(91,141,239,0.04), rgba(126,207,181,0.04));
+  border:1px solid rgba(91,141,239,0.08);
+}
+.orch-detail .scenario-box .sc-header {
+  display:flex; align-items:center; gap:6px; margin-bottom:8px;
+}
+.orch-detail .scenario-box .sc-badge {
+  font-size:10px; font-weight:700; color:var(--brand);
+  padding:2px 8px; border-radius:4px; background:rgba(91,141,239,0.08);
+}
+.orch-detail .scenario-box .sc-text {
+  font-size:13px; color:var(--text-secondary); line-height:1.7;
+}
+.orch-detail .scenario-box .sc-text strong { color:var(--text-primary); }
+.orch-detail .scenario-box .sc-text .hl { color:var(--brand); font-weight:600; }
+
+/* Special rule highlight for Itinerary Agent */
+.rule-highlight {
+  margin-top:16px; padding:16px; border-radius:12px;
+  background:linear-gradient(135deg, rgba(235,87,87,0.04), rgba(240,151,92,0.04));
+  border:1px solid rgba(235,87,87,0.1);
+}
+.rule-highlight h5 { font-size:14px; font-weight:700; color:#EB5757; margin-bottom:10px; }
+.rule-highlight .rule-list { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.rule-highlight .rule-item {
+  padding:8px 12px; border-radius:8px; background:rgba(255,255,255,0.8);
+  font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px;
+}
+.rule-highlight .rule-item::before { content:'🛡️'; font-size:14px; }
+
+/* Guardian Timeline special */
+.guardian-timeline { display:flex; gap:12px; overflow-x:auto; padding:16px 0; }
+.guardian-timeline::-webkit-scrollbar { display:none; }
+.gt-item {
+  min-width:140px; padding:16px; border-radius:12px; background:var(--bg);
+  text-align:center; position:relative; transition:all .3s;
+}
+.gt-item:hover { transform:translateY(-4px); background:rgba(91,141,239,0.06); }
+.gt-item .gt-time { font-size:11px; color:var(--brand); font-weight:700; margin-bottom:8px; }
+.gt-item .gt-icon { font-size:24px; margin-bottom:8px; }
+.gt-item .gt-title { font-size:12px; font-weight:600; color:var(--text-primary); }
+.gt-item .gt-desc { font-size:11px; color:var(--text-muted); margin-top:4px; }
+.gt-connector {
+  position:absolute; right:-12px; top:50%; transform:translateY(-50%);
+  font-size:16px; color:var(--brand); opacity:0.3;
+}
+
+/* Skill Cards */
+.skill-preview { margin-top:48px; display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.skill-card { background:var(--surface); border-radius:var(--radius); padding:24px; border:1px solid rgba(91,141,239,0.06); box-shadow:var(--shadow-sm); }
+.skill-card h4 { font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.skill-card h4 .sk-badge { font-size:11px; padding:2px 8px; border-radius:6px; background:rgba(126,207,181,0.15); color:#3BA88C; font-weight:600; }
+.skill-card .sk-content { font-size:13px; color:var(--text-secondary); line-height:1.8; }
+.skill-card .sk-content code { background:rgba(91,141,239,0.08); color:var(--brand); padding:2px 6px; border-radius:4px; font-size:12px; }
+.skill-card .sk-rule { padding:8px 12px; background:rgba(235,87,87,0.04); border-left:3px solid #EB5757; border-radius:0 8px 8px 0; margin:8px 0; font-size:13px; color:#EB5757; }
+
+/* ============ 5. Mini Program Demo ============ */
+.demo-container { display:flex; gap:48px; align-items:flex-start; margin-top:48px; }
+.phone-mockup { width:375px; min-width:375px; height:780px; border-radius:40px; background:#1A2233; padding:12px; box-shadow:var(--shadow-lg); position:sticky; top:80px; }
+.phone-screen { width:100%; height:100%; border-radius:30px; background:#F5F8FC; overflow:hidden; position:relative; }
+.phone-notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:150px; height:28px; background:#1A2233; border-radius:0 0 20px 20px; z-index:10; }
+
+/* Screen pages */
+.screen-page { position:absolute; inset:0; display:none; flex-direction:column; overflow-y:auto; }
+.screen-page.active { display:flex; }
+.screen-page::-webkit-scrollbar { display:none; }
+
+/* Home Screen */
+.home-header { padding:40px 20px 12px; display:flex; align-items:center; justify-content:space-between; }
+.home-logo { display:flex; align-items:center; gap:8px; }
+.home-logo-img { width:28px; height:28px; border-radius:8px; object-fit:cover; }
+.home-logo .name { font-size:18px; font-weight:700; color:var(--text-primary); }
+.home-logo .sub { font-size:11px; color:var(--text-muted); }
+.weather-chip { padding:6px 12px; border-radius:16px; background:rgba(91,141,239,0.08); font-size:13px; color:var(--brand); }
+.search-bar { margin:12px 16px; padding:14px 16px; border-radius:16px; background:#fff; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-sm); cursor:pointer; }
+.search-bar .ph { flex:1; font-size:15px; color:var(--text-muted); }
+.search-bar .mic { width:36px; height:36px; border-radius:50%; background:var(--mint); display:flex; align-items:center; justify-content:center; font-size:18px; }
+.ai-banner { margin:12px 16px; padding:16px; border-radius:16px; background:var(--gradient); color:#fff; display:flex; align-items:center; gap:12px; cursor:pointer; }
+.ai-banner .ai-av { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:22px; position:relative; }
+.ai-banner .ai-av .dot { position:absolute; bottom:0; right:0; width:10px; height:10px; border-radius:50%; background:#4ADE80; border:2px solid var(--brand-dark); }
+.ai-banner .ai-info { flex:1; }
+.ai-banner .ai-name { font-size:15px; font-weight:700; }
+.ai-banner .ai-desc { font-size:12px; opacity:0.9; }
+.ai-banner .ai-arr { font-size:13px; opacity:0.7; }
+.season-tags { display:flex; gap:8px; padding:0 16px; overflow-x:auto; }
+.season-tags::-webkit-scrollbar { display:none; }
+.s-tag { padding:8px 16px; border-radius:20px; background:#fff; font-size:13px; font-weight:600; white-space:nowrap; box-shadow:var(--shadow-sm); cursor:pointer; transition:all .3s; }
+.s-tag.active { background:var(--brand); color:#fff; }
+.prod-list { padding:12px 16px; display:flex; flex-direction:column; gap:12px; }
+.prod-card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:var(--shadow-sm); cursor:pointer; transition:all .3s; }
+.prod-card:hover { box-shadow:var(--shadow-md); }
+.prod-card .img { width:100%; height:140px; background:linear-gradient(135deg,#e8f0fe,#e8f6f0); display:flex; align-items:center; justify-content:center; font-size:48px; }
+.prod-card .info { padding:14px; }
+.prod-card .tags { display:flex; gap:6px; margin-bottom:6px; }
+.prod-card .tag { padding:3px 8px; border-radius:6px; font-size:11px; font-weight:600; background:rgba(91,141,239,0.08); color:var(--brand); }
+.prod-card .pname { font-size:15px; font-weight:700; margin-bottom:4px; }
+.prod-card .pmeta { font-size:12px; color:var(--text-muted); margin-bottom:8px; }
+.prod-card .pbot { display:flex; justify-content:space-between; align-items:center; }
+.prod-card .pprice { font-size:24px; font-weight:800; color:var(--warm); }
+.prod-card .pprice .sym { font-size:14px; }
+.prod-card .prating { font-size:12px; color:var(--text-muted); }
+
+/* Chat Screen */
+.chat-header { padding:36px 16px 12px; background:var(--gradient); color:#fff; display:flex; align-items:center; gap:12px; }
+.chat-header .ch-av { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:22px; }
+.chat-header .ch-info .ch-name { font-size:16px; font-weight:700; }
+.chat-header .ch-info .ch-sub { font-size:12px; opacity:0.85; display:flex; align-items:center; gap:6px; }
+.chat-header .ch-info .ch-sub .online-dot { width:8px; height:8px; border-radius:50%; background:#4ADE80; animation:pulse 2s infinite; }
+.chat-tools { display:flex; gap:8px; padding:10px 16px; overflow-x:auto; background:#fff; border-bottom:1px solid rgba(0,0,0,0.04); }
+.chat-tools::-webkit-scrollbar { display:none; }
+.ct-btn { padding:8px 14px; border-radius:20px; background:var(--bg); font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; transition:all .2s; }
+.ct-btn:hover { background:rgba(91,141,239,0.1); color:var(--brand); }
+.chat-msgs { flex:1; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+.chat-msgs::-webkit-scrollbar { display:none; }
+.msg { display:flex; gap:8px; max-width:85%; }
+.msg.user { align-self:flex-end; flex-direction:row-reverse; }
+.msg .m-av { width:32px; height:32px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+.msg .m-bubble { padding:12px 16px; border-radius:16px; font-size:14px; line-height:1.6; }
+.msg.assistant .m-bubble { background:#fff; box-shadow:var(--shadow-sm); }
+.msg.user .m-bubble { background:var(--brand); color:#fff; }
+.msg .qr-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.msg .qr-btn { padding:8px 14px; border-radius:16px; background:var(--bg); font-size:13px; font-weight:500; cursor:pointer; transition:all .2s; border:1px solid rgba(91,141,239,0.1); }
+.msg .qr-btn:hover { background:var(--brand); color:#fff; }
+.msg .iti-card { margin-top:10px; padding:14px; border-radius:12px; background:var(--bg); border:1px solid rgba(91,141,239,0.08); }
+.msg .iti-card .iti-h { font-size:14px; font-weight:700; margin-bottom:10px; }
+.msg .iti-card .iti-day { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:13px; color:var(--text-secondary); }
+.msg .iti-card .iti-day .dot { width:8px; height:8px; border-radius:50%; background:var(--mint); flex-shrink:0; }
+.msg .iti-card .iti-btns { display:flex; gap:8px; margin-top:10px; }
+.msg .iti-card .iti-btn { flex:1; padding:8px; border-radius:10px; font-size:12px; font-weight:600; text-align:center; cursor:pointer; }
+.msg .iti-card .iti-btn.outline { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+.msg .iti-card .iti-btn.primary { background:var(--brand); color:#fff; }
+.thinking { display:flex; gap:6px; padding:12px 16px; background:#fff; border-radius:16px; box-shadow:var(--shadow-sm); align-self:flex-start; margin-left:40px; }
+.thinking .td { width:8px; height:8px; border-radius:50%; background:var(--text-muted); animation:thinkBounce 1.4s infinite; }
+.thinking .td:nth-child(2) { animation-delay:0.2s; }
+.thinking .td:nth-child(3) { animation-delay:0.4s; }
+@keyframes thinkBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)} }
+.chat-input { padding:10px 16px; background:#fff; border-top:1px solid rgba(0,0,0,0.04); display:flex; align-items:center; gap:8px; }
+.chat-input .ci-mic { width:36px; height:36px; border-radius:50%; background:var(--mint); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; }
+.chat-input .ci-field { flex:1; padding:10px 14px; border-radius:20px; background:var(--bg); font-size:14px; border:none; outline:none; color:var(--text-muted); }
+.chat-input .ci-send { padding:8px 18px; border-radius:20px; background:var(--brand); color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+
+/* Detail Screen */
+.detail-cover { width:100%; height:200px; background:linear-gradient(135deg,#e8f0fe,#d4e8ff); display:flex; align-items:center; justify-content:center; font-size:64px; }
+.detail-body { padding:16px; }
+.detail-body .d-tags { display:flex; gap:6px; margin-bottom:8px; }
+.detail-body .d-tag { padding:4px 10px; border-radius:8px; font-size:12px; font-weight:600; background:rgba(91,141,239,0.08); color:var(--brand); }
+.detail-body .d-title { font-size:18px; font-weight:700; margin-bottom:8px; }
+.detail-body .d-meta { display:flex; gap:12px; font-size:13px; color:var(--text-muted); margin-bottom:12px; }
+.detail-body .d-price-block { padding:16px; border-radius:14px; background:rgba(240,151,92,0.06); border:1px solid rgba(240,151,92,0.15); margin:12px 0; }
+.detail-body .d-price-block .price-title { font-size:14px; font-weight:700; color:var(--warm); margin-bottom:10px; }
+.detail-body .d-price-block .price-row { display:flex; justify-content:space-between; font-size:13px; padding:5px 0; color:var(--text-secondary); }
+.detail-body .d-price-block .price-row.total { border-top:1px solid rgba(0,0,0,0.06); margin-top:8px; padding-top:10px; font-weight:700; font-size:15px; color:var(--text-primary); }
+.detail-body .d-price-block .price-row.total .big { font-size:24px; font-weight:800; color:var(--warm); }
+.detail-body .d-map { margin-top:16px; padding:16px; border-radius:14px; background:#fff; box-shadow:var(--shadow-sm); }
+.detail-body .d-map .map-placeholder { width:100%; height:120px; border-radius:10px; background:linear-gradient(135deg,#e8f6f0,#d4f0e8); display:flex; align-items:center; justify-content:center; font-size:36px; margin-bottom:8px; }
+.detail-body .d-map .map-text { font-size:13px; color:var(--text-secondary); text-align:center; }
+.detail-bottom { padding:12px 16px; background:#fff; border-top:1px solid rgba(0,0,0,0.04); display:flex; align-items:center; gap:12px; }
+.detail-bottom .db-price { font-size:28px; font-weight:800; color:var(--warm); }
+.detail-bottom .db-price .sym { font-size:14px; }
+.detail-bottom .db-price .per { font-size:12px; color:var(--text-muted); font-weight:400; }
+.detail-bottom .db-btns { display:flex; gap:8px; margin-left:auto; }
+.detail-bottom .db-btn { padding:10px 20px; border-radius:22px; font-size:14px; font-weight:600; cursor:pointer; }
+.detail-bottom .db-btn.outline { background:var(--bg); color:var(--brand); }
+.detail-bottom .db-btn.primary { background:var(--gradient); color:#fff; }
+
+/* Profile Screen */
+.profile-header { padding:40px 20px 20px; background:var(--gradient); color:#fff; display:flex; align-items:center; gap:14px; }
+.profile-header .pf-av { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; }
+.profile-header .pf-name { font-size:18px; font-weight:700; }
+.profile-header .pf-tags { display:flex; gap:6px; margin-top:4px; }
+.profile-header .pf-tag { padding:3px 10px; border-radius:8px; background:rgba(255,255,255,0.2); font-size:11px; }
+.profile-body { padding:16px; }
+.pf-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:0; background:#fff; border-radius:16px; padding:16px 8px; box-shadow:var(--shadow-sm); margin-bottom:16px; }
+.pf-stat { text-align:center; }
+.pf-stat .num { font-size:20px; font-weight:800; color:var(--brand); }
+.pf-stat .label { font-size:11px; color:var(--text-muted); }
+.pf-section { background:#fff; border-radius:16px; padding:16px; box-shadow:var(--shadow-sm); margin-bottom:12px; }
+.pf-section .sec-title { font-size:15px; font-weight:700; margin-bottom:12px; }
+.pf-pref { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.pf-pref .pref-item { padding:8px; border-radius:10px; background:var(--bg); }
+.pf-pref .pref-label { font-size:11px; color:var(--text-muted); margin-bottom:4px; }
+.pf-pref .pref-val { font-size:13px; font-weight:600; }
+.pf-child { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.04); }
+.pf-child:last-child { border-bottom:none; }
+.pf-child .ch-av { width:36px; height:36px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:16px; }
+.pf-child .ch-info { flex:1; }
+.pf-child .ch-name { font-size:14px; font-weight:600; }
+.pf-child .ch-phone { font-size:12px; color:var(--text-muted); }
+.pf-child .ch-status { font-size:12px; color:var(--mint); font-weight:600; }
+.pf-add-child { display:block; width:100%; padding:12px; border-radius:12px; background:rgba(91,141,239,0.06); color:var(--brand); font-size:14px; font-weight:600; text-align:center; cursor:pointer; margin-top:8px; }
+.pf-emergency { padding:16px; border-radius:16px; background:rgba(235,87,87,0.06); border:1px solid rgba(235,87,87,0.15); display:flex; align-items:center; gap:10px; cursor:pointer; }
+.pf-emergency .em-icon { font-size:24px; }
+.pf-emergency .em-text { font-size:15px; font-weight:700; color:#EB5757; }
+.pf-emergency .em-arr { margin-left:auto; color:#EB5757; font-size:18px; }
+
+/* Demo Panel */
+.demo-panel { flex:1; min-width:0; }
+.demo-panel .scene-tabs { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.demo-panel .scene-tab { padding:10px 18px; border-radius:20px; font-size:14px; font-weight:600; background:#fff; color:var(--text-secondary); box-shadow:var(--shadow-sm); cursor:pointer; transition:all .3s; }
+.demo-panel .scene-tab.active { background:var(--gradient); color:#fff; box-shadow:0 4px 16px rgba(91,141,239,0.3); }
+.scene-desc { background:#fff; border-radius:var(--radius-lg); padding:28px; box-shadow:var(--shadow-sm); }
+.scene-desc h3 { font-size:20px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+.scene-desc h3 .step-badge { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--gradient); color:#fff; font-size:13px; font-weight:700; }
+.scene-desc .step-list { list-style:none; }
+.scene-desc .step-item { display:flex; gap:14px; padding:14px 0; border-bottom:1px solid rgba(0,0,0,0.04); }
+.scene-desc .step-item:last-child { border-bottom:none; }
+.scene-desc .step-item .step-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.scene-desc .step-item .step-info .si-title { font-size:15px; font-weight:600; margin-bottom:4px; }
+.scene-desc .step-item .step-info .si-desc { font-size:13px; color:var(--text-secondary); line-height:1.6; }
+.scene-desc .step-item .step-info .si-highlight { display:inline-block; padding:3px 10px; border-radius:8px; background:rgba(126,207,181,0.15); color:#3BA88C; font-size:12px; font-weight:600; margin-top:6px; }
+.scene-nav { display:flex; gap:12px; margin-top:24px; }
+.scene-nav button { padding:12px 24px; border-radius:14px; font-size:15px; font-weight:600; cursor:pointer; transition:all .3s; }
+.btn-prev { background:var(--bg); color:var(--text-secondary); }
+.btn-next { background:var(--gradient); color:#fff; box-shadow:0 4px 16px rgba(91,141,239,0.3); }
+.btn-next:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(91,141,239,0.4); }
+
+/* ============ Footer ============ */
+.footer { text-align:center; padding:60px 40px; background:var(--gradient); color:#fff; }
+.footer h2 { font-size:32px; font-weight:800; margin-bottom:12px; }
+.footer p { font-size:16px; opacity:0.85; margin-bottom:12px; }
+.footer .credit { font-size:14px; opacity:0.65; margin-bottom:32px; letter-spacing:0.5px; }
+.footer .cta-row { display:flex; justify-content:center; gap:16px; }
+.footer .cta { padding:14px 32px; border-radius:28px; font-size:16px; font-weight:600; cursor:pointer; transition:all .3s; }
+.footer .cta.primary { background:#fff; color:var(--brand); }
+.footer .cta.outline { background:transparent; color:#fff; border:2px solid rgba(255,255,255,0.4); }
+
+/* ============ Responsive ============ */
+@media (max-width:1100px) {
+  .demo-container { flex-direction:column; align-items:center; }
+  .phone-mockup { position:relative; top:auto; }
+  .demo-panel { width:100%; }
+  .arch-svg-container { height:440px; }
+  .orch-timeline { flex-wrap:wrap; gap:16px; }
+  .orch-step { min-width:100px; }
+  .orch-connector { display:none; }
+}
+@media (max-width:900px) {
+  .bg-grid, .pain-columns, .elements-row { grid-template-columns:1fr; }
+  .elements-container::before { display:none; }
+  .skill-preview { grid-template-columns:1fr; }
+  .hero h1 { font-size:36px; }
+  .hero-stats { gap:24px; }
+  .hero-stat .num { font-size:28px; }
+  .nav-links { display:none; }
+  .section { padding:60px 20px; }
+  .section-header h2 { font-size:28px; }
+  .flow-track { flex-direction:column; gap:16px; }
+  .flow-arrow-h { transform:rotate(90deg); }
+  .arch-desc-panel .arch-stats { flex-direction:column; gap:16px; }
+  .subagent-tabs { gap:6px; }
+  .subagent-tab { padding:8px 14px; font-size:12px; }
+  .rule-highlight .rule-list { grid-template-columns:1fr; }
+}
+@media (max-width:600px) {
+  .phone-mockup { width:100%; min-width:auto; height:640px; border-radius:24px; }
+  .agent-flow { flex-direction:column; }
+  .flow-arrow { transform:rotate(90deg); }
+  .hero-stats { flex-direction:column; gap:16px; }
+  .arch-svg-container { height:380px; }
+  .pipeline-header { flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== Navigation ========== -->
+<nav class="top-nav">
+  <div class="nav-brand">
+    <div class="nav-logo"><img src="logo.png" alt="省心旅居Logo"></div>
+    <div class="nav-title">省心<span>旅居</span></div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="scrollToSection('hero')">首页</button>
+    <button class="nav-link" onclick="scrollToSection('background')">行业背景</button>
+    <button class="nav-link" onclick="scrollToSection('painpoints')">用户痛点</button>
+    <button class="nav-link" onclick="scrollToSection('elements')">六要素</button>
+    <button class="nav-link" onclick="scrollToSection('agents')">Agent架构</button>
+    <button class="nav-link" onclick="scrollToSection('demo')">产品演示</button>
+  </div>
+</nav>
+
+<!-- ========== Hero ========== -->
+<section class="hero" id="hero">
+  <div class="hero-inner">
+    <div class="hero-badge"><span class="dot"></span> V1.0 产品演示</div>
+    <h1>让每一位长者<br><span class="grad">安心出行，省心旅居</span></h1>
+    <p class="subtitle">专为50-75岁长者打造的AI智能旅居平台——极简操作、透明定价、全程监护，一句话搞定旅居</p>
+    <button class="hero-cta" onclick="scrollToSection('demo')">查看产品演示 →</button>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">2.8<span class="unit">亿</span></div><div class="label">60岁以上人口</div></div>
+      <div class="hero-stat"><div class="num">1.2<span class="unit">万亿</span></div><div class="label">银发旅游市场规模</div></div>
+      <div class="hero-stat"><div class="num">6<span class="unit">大</span></div><div class="label">AI Agent协同</div></div>
+      <div class="hero-stat"><div class="num">0<span class="unit">门槛</span></div><div class="label">语音交互极简</div></div>
+    </div>
+    <p class="hero-credit">Producted by Mengting YU</p>
+  </div>
+</section>
+
+<!-- ========== 1. Background ========== -->
+<section class="section" id="background">
+  <div class="section-header">
+    <div class="tag tag-blue">01 需求背景</div>
+    <h2>银发旅居蓝海<br>三大行业困局待解</h2>
+    <p class="desc">中国长者旅居市场年增速超25%，但现有产品普遍不适老，长者出行难、决策难、维权难</p>
+  </div>
+  <div class="bg-grid">
+    <div class="bg-card">
+      <div class="icon icon-blue">📱</div>
+      <h3>操作不适老</h3>
+      <p>主流OTA界面复杂、字小、层级深。老人不会搜索、不会筛选、怕点错，<strong>72%的长者</strong>表示无法独立完成在线预订。</p>
+      <div class="stat">72%</div>
+      <div class="stat-label">长者无法独立完成在线预订</div>
+    </div>
+    <div class="bg-card">
+      <div class="icon icon-orange">💰</div>
+      <h3>价格不透明</h3>
+      <p>套餐非标、隐形消费多、到了再加钱。<strong>65%的长者</strong>对旅居产品最担心的就是"被坑"，信息不对称是核心障碍。</p>
+      <div class="stat">65%</div>
+      <div class="stat-label">长者担心"被坑"和隐形消费</div>
+    </div>
+    <div class="bg-card">
+      <div class="icon icon-green">🎯</div>
+      <h3>推荐不精准</h3>
+      <p>现有推荐未考虑体力、慢病、出行习惯等适老维度，<strong>高强度产品混排</strong>，老人选品成本极高，转化率不足3%。</p>
+      <div class="stat">&lt;3%</div>
+      <div class="stat-label">现有平台长者产品转化率</div>
+    </div>
+  </div>
+  <div class="bg-quote">
+    <p>"市场巨大、痛点清晰、技术成熟——银发旅居赛道正处于爆发前夜，但缺少一个真正为长者设计的智能平台。"</p>
+    <div class="source">—— 行业分析</div>
+  </div>
+</section>
+
+<!-- ========== 2. Pain Points ========== -->
+<section class="section" id="painpoints">
+  <div class="section-header">
+    <div class="tag tag-orange">02 核心痛点</div>
+    <h2>三方困局<br>用户端·商业端·运营端</h2>
+    <p class="desc">痛点不只是"界面不好用"，而是从选品到出行到售后的全链路断裂</p>
+  </div>
+  <div class="pain-columns">
+    <div class="pain-col">
+      <div class="col-header">
+        <div class="col-icon icon-blue">👤</div>
+        <div class="col-title">用户端痛点</div>
+      </div>
+      <div class="pain-item"><div class="x">1</div><div class="text"><strong>界面复杂不会用</strong>——搜索、筛选、下单操作繁琐</div></div>
+      <div class="pain-item"><div class="x">2</div><div class="text"><strong>搜索不精准</strong>——关键词搜不到口语化需求</div></div>
+      <div class="pain-item"><div class="x">3</div><div class="text"><strong>适配性差</strong>——推荐不考虑体力、慢病</div></div>
+      <div class="pain-item"><div class="x">4</div><div class="text"><strong>价格混乱怕套路</strong>——隐形消费防不胜防</div></div>
+      <div class="pain-item"><div class="x">5</div><div class="text"><strong>不会规划行程</strong>——子女不在身边无人帮</div></div>
+    </div>
+    <div class="pain-col">
+      <div class="col-header">
+        <div class="col-icon icon-orange">🏪</div>
+        <div class="col-title">商业端痛点</div>
+      </div>
+      <div class="pain-item"><div class="x">1</div><div class="text"><strong>产品非标化</strong>——服务质量参差不齐</div></div>
+      <div class="pain-item"><div class="x">2</div><div class="text"><strong>流量分发无依据</strong>——无法精准匹配用户</div></div>
+      <div class="pain-item"><div class="x">3</div><div class="text"><strong>盈利模式不清</strong>——靠信息差不可持续</div></div>
+      <div class="pain-item"><div class="x">4</div><div class="text"><strong>用户留存低</strong>——一次体验差就流失</div></div>
+    </div>
+    <div class="pain-col">
+      <div class="col-header">
+        <div class="col-icon icon-green">⚙️</div>
+        <div class="col-title">运营端痛点</div>
+      </div>
+      <div class="pain-item"><div class="x">1</div><div class="text"><strong>无用户画像体系</strong>——不知用户是谁</div></div>
+      <div class="pain-item"><div class="x">2</div><div class="text"><strong>无标准化数据</strong>——无法量化优化</div></div>
+      <div class="pain-item"><div class="x">3</div><div class="text"><strong>依赖人工运营</strong>——客服成本高</div></div>
+      <div class="pain-item"><div class="x">4</div><div class="text"><strong>迭代效率低</strong>——改一次代码等一周</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. Six Elements - ADVANCED ========== -->
+<section class="section" id="elements">
+  <div class="section-header">
+    <div class="tag tag-green">03 场景六要素</div>
+    <h2>产品设计底层逻辑<br>六要素驱动全链路闭环</h2>
+    <p class="desc">价值层、服务层、数据层、计算层、生态层、运营层——所有功能、策略、数据均基于六要素落地</p>
+  </div>
+
+  <!-- Six Elements Flow Summary -->
+  <div class="elements-summary">
+    <div class="flow-track">
+      <div class="flow-node">
+        <div class="fn-dot" style="background:rgba(91,141,239,0.15)">💎</div>
+        <div class="fn-label">价值层</div>
+        <div class="fn-desc">用户+商业价值</div>
+      </div>
+      <div class="flow-arrow-h">→</div>
+      <div class="flow-node">
+        <div class="fn-dot" style="background:rgba(126,207,181,0.2)">🔄</div>
+        <div class="fn-label">服务层</div>
+        <div class="fn-desc">全链路服务</div>
+      </div>
+      <div class="flow-arrow-h">→</div>
+      <div class="flow-node">
+        <div class="fn-dot" style="background:rgba(240,151,92,0.15)">📊</div>
+        <div class="fn-label">数据层</div>
+        <div class="fn-desc">标准化数据</div>
+      </div>
+      <div class="flow-arrow-h">→</div>
+      <div class="flow-node">
+        <div class="fn-dot" style="background:rgba(155,89,182,0.12)">🧠</div>
+        <div class="fn-label">计算层</div>
+        <div class="fn-desc">AI策略核心</div>
+      </div>
+      <div class="flow-arrow-h">→</div>
+      <div class="flow-node">
+        <div class="fn-dot" style="background:rgba(52,152,219,0.12)">🌐</div>
+        <div class="fn-label">生态层</div>
+        <div class="fn-desc">供应链生态</div>
+      </div>
+      <div class="flow-arrow-h">→</div>
+      <div class="flow-node">
+        <div class="fn-dot" style="background:rgba(231,76,60,0.1)">📈</div>
+        <div class="fn-label">运营层</div>
+        <div class="fn-desc">商业化运营</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Six Elements Cards -->
+  <div class="elements-container">
+    <div class="elements-row">
+      <div class="elem-card el-value">
+        <div class="enum">01</div>
+        <h3><span class="el-icon">💎</span>价值层</h3>
+        <div class="sub">用户价值 + 商业价值</div>
+        <ul>
+          <li>极简适老体验，0门槛操作</li>
+          <li>AI降决策成本，精准匹配</li>
+          <li>透明普惠消费，无隐形消费</li>
+          <li>交易抽佣核心盈利，轻资产</li>
+        </ul>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="elem-card el-service">
+        <div class="enum">02</div>
+        <h3><span class="el-icon">🔄</span>服务层</h3>
+        <div class="sub">出行前·出行中·出行后</div>
+        <ul>
+          <li>出行前：画像生成→AI搜索→推荐</li>
+          <li>出行中：适老行程单→客服→同步子女</li>
+          <li>出行后：评价→画像迭代→精准召回</li>
+          <li>全链路标准化服务流程</li>
+        </ul>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="elem-card el-data">
+        <div class="enum">03</div>
+        <h3><span class="el-icon">📊</span>数据层</h3>
+        <div class="sub">标准化数据集 + 埋点规范</div>
+        <ul>
+          <li>用户画像数据集（属性/偏好/行为）</li>
+          <li>商品/资源数据集（目的地/产品/商家）</li>
+          <li>行为漏斗数据集（搜索→下单→复购）</li>
+          <li>商业化定价数据集</li>
+        </ul>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="elem-card el-compute">
+        <div class="enum">04</div>
+        <h3><span class="el-icon">🧠</span>计算层</h3>
+        <div class="sub">AI策略核心·四大能力</div>
+        <ul>
+          <li>大模型语义搜索（口语化纠错扩写）</li>
+          <li>轻量化RAG知识库</li>
+          <li>个性化推荐&排序策略</li>
+          <li>AI适老路线规划Agent</li>
+        </ul>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="elem-card el-eco">
+        <div class="enum">05</div>
+        <h3><span class="el-icon">🌐</span>生态层</h3>
+        <div class="sub">供应链 + 合作生态</div>
+        <ul>
+          <li>供给生态：民宿/康养基地/文旅服务商</li>
+          <li>技术生态：地图/天气/AI/支付</li>
+          <li>渠道生态：社区/银发社群/子女裂变</li>
+        </ul>
+        <div class="flow-connector"></div>
+      </div>
+      <div class="elem-card el-ops">
+        <div class="enum">06</div>
+        <h3><span class="el-icon">📈</span>运营层</h3>
+        <div class="sub">用户运营 + 商业化规则</div>
+        <ul>
+          <li>拉新→促活→留存全链运营</li>
+          <li>阶梯式商家抽佣（8-15%）</li>
+          <li>动态定价（淡旺季/节假日）</li>
+          <li>商家评级·流量权重配置</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. Agent Architecture - ADVANCED ========== -->
+<section class="section agent-section" id="agents">
+  <div class="section-header">
+    <div class="tag tag-blue">04 AI智能架构</div>
+    <h2>1个总控 + 5个垂直子Agent<br>多智能体协同体系</h2>
+    <p class="desc">用户只需说一句话，MasterAgent自动识别意图、分发任务、汇总结果——全程适老化、零门槛</p>
+  </div>
+
+  <!-- 4a. Overall Architecture -->
+  <div class="arch-container">
+    <div class="arch-svg-container">
+      <svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="masterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#5B8DEF"/>
+            <stop offset="50%" style="stop-color:#4A7CD5"/>
+            <stop offset="100%" style="stop-color:#7ECFB5"/>
+          </linearGradient>
+          <!-- Sub Agent soft pastel fills -->
+          <linearGradient id="subFill1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#D6E4F7"/><stop offset="100%" style="stop-color:#C4D9F2"/>
+          </linearGradient>
+          <linearGradient id="subFill2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#D4F0E4"/><stop offset="100%" style="stop-color:#BFE8D5"/>
+          </linearGradient>
+          <linearGradient id="subFill3" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FDE8D4"/><stop offset="100%" style="stop-color:#F8DABB"/>
+          </linearGradient>
+          <linearGradient id="subFill4" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#E4DAF0"/><stop offset="100%" style="stop-color:#D6C9E8"/>
+          </linearGradient>
+          <linearGradient id="subFill5" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#DAEEF4"/><stop offset="100%" style="stop-color:#C8E4EE"/>
+          </linearGradient>
+          <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="rgba(91,141,239,0.4)"/>
+          </marker>
+          <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="rgba(0,0,0,0.06)"/>
+          </filter>
+        </defs>
+
+        <!-- Background zone labels -->
+        <rect x="20" y="20" width="920" height="110" rx="16" fill="rgba(91,141,239,0.03)" stroke="rgba(91,141,239,0.06)" stroke-width="1"/>
+        <text x="40" y="46" font-size="11" fill="var(--text-muted)" font-weight="600">调度层</text>
+
+        <rect x="20" y="190" width="920" height="200" rx="16" fill="rgba(126,207,181,0.03)" stroke="rgba(126,207,181,0.06)" stroke-width="1"/>
+        <text x="40" y="216" font-size="11" fill="var(--text-muted)" font-weight="600">执行层 · 5个垂直子Agent</text>
+
+        <rect x="120" y="440" width="720" height="52" rx="26" fill="rgba(91,141,239,0.04)" stroke="rgba(91,141,239,0.08)" stroke-width="1"/>
+        <text x="480" y="470" text-anchor="middle" font-size="13" fill="var(--text-secondary)" font-weight="600">📊 数据回流层：用户画像 · 行为数据 · 策略迭代 · 画像更新</text>
+
+        <!-- Connection lines from Master to Subs -->
+        <line x1="480" y1="120" x2="115" y2="260" stroke="rgba(91,141,239,0.18)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="480" y1="120" x2="295" y2="260" stroke="rgba(126,207,181,0.2)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="480" y1="120" x2="480" y2="260" stroke="rgba(240,151,92,0.2)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="480" y1="120" x2="665" y2="260" stroke="rgba(155,89,182,0.18)" stroke-width="2" stroke-dasharray="6,4"/>
+        <line x1="480" y1="120" x2="845" y2="260" stroke="rgba(52,152,219,0.18)" stroke-width="2" stroke-dasharray="6,4"/>
+
+        <!-- Animated flow particles -->
+        <circle r="4" fill="#5B8DEF" opacity="0.6">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M480,120 L115,260"/>
+        </circle>
+        <circle r="4" fill="#7ECFB5" opacity="0.6">
+          <animateMotion dur="2.2s" repeatCount="indefinite" path="M480,120 L295,260"/>
+        </circle>
+        <circle r="4" fill="#F0975C" opacity="0.6">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M480,120 L480,260"/>
+        </circle>
+        <circle r="4" fill="#9B59B6" opacity="0.5">
+          <animateMotion dur="2.4s" repeatCount="indefinite" path="M480,120 L665,260"/>
+        </circle>
+        <circle r="4" fill="#3498DB" opacity="0.5">
+          <animateMotion dur="2.1s" repeatCount="indefinite" path="M480,120 L845,260"/>
+        </circle>
+
+        <!-- Return flow particles -->
+        <circle r="3" fill="#fff" opacity="0.8">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M115,260 L480,120"/>
+        </circle>
+        <circle r="3" fill="#fff" opacity="0.8">
+          <animateMotion dur="2.3s" repeatCount="indefinite" path="M480,260 L480,120"/>
+        </circle>
+
+        <!-- Master Agent -->
+        <g class="arch-master-node" onclick="showAgentDetail(5)">
+          <rect x="280" y="40" width="400" height="80" rx="20" fill="url(#masterGrad)" filter="drop-shadow(0 8px 24px rgba(91,141,239,0.3))"/>
+          <text x="480" y="72" class="arch-label" font-size="18">🎯 总控调度Agent · Master</text>
+          <text x="480" y="96" class="arch-sublabel" font-size="12">意图识别 · 任务分发 · 结果汇总 · 异常兜底</text>
+        </g>
+
+        <!-- Sub Agent 1: Consultation — Soft Blue -->
+        <g class="arch-sub-node" onclick="showAgentDetail(0)">
+          <rect x="30" y="240" width="170" height="120" rx="16" fill="url(#subFill1)" stroke="rgba(91,141,239,0.25)" stroke-width="1.5" filter="url(#softShadow)"/>
+          <text x="115" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#3A6BC5">💬 智能咨询问答</text>
+          <text x="115" y="296" text-anchor="middle" font-size="11" fill="var(--text-secondary)">旅居常识·平台规则·安全答疑</text>
+          <text x="115" y="316" text-anchor="middle" font-size="10" fill="var(--text-muted)">RAG知识库 + 多轮追问</text>
+          <rect x="70" y="332" width="90" height="18" rx="9" fill="rgba(91,141,239,0.1)"/>
+          <text x="115" y="344" text-anchor="middle" font-size="9" fill="var(--brand)" font-weight="600">ConsultationAgent</text>
+        </g>
+
+        <!-- Sub Agent 2: Itinerary — Soft Green -->
+        <g class="arch-sub-node" onclick="showAgentDetail(1)">
+          <rect x="210" y="240" width="170" height="120" rx="16" fill="url(#subFill2)" stroke="rgba(126,207,181,0.35)" stroke-width="1.5" filter="url(#softShadow)"/>
+          <text x="295" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#2D8B6A">🗺️ 适老行程规划</text>
+          <text x="295" y="296" text-anchor="middle" font-size="11" fill="var(--text-secondary)">慢节奏·低强度·少步行</text>
+          <text x="295" y="316" text-anchor="middle" font-size="10" fill="var(--text-muted)">7条强制适老规则硬约束</text>
+          <rect x="252" y="332" width="86" height="18" rx="9" fill="rgba(126,207,181,0.15)"/>
+          <text x="295" y="344" text-anchor="middle" font-size="9" fill="#3BA88C" font-weight="600">ItineraryAgent</text>
+        </g>
+
+        <!-- Sub Agent 3: Selection — Soft Orange -->
+        <g class="arch-sub-node" onclick="showAgentDetail(2)">
+          <rect x="395" y="240" width="170" height="120" rx="16" fill="url(#subFill3)" stroke="rgba(240,151,92,0.3)" stroke-width="1.5" filter="url(#softShadow)"/>
+          <text x="480" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#B56E2D">🏆 智能选品决策</text>
+          <text x="480" y="296" text-anchor="middle" font-size="11" fill="var(--text-secondary)">筛选·比价·优选·自动过滤</text>
+          <text x="480" y="316" text-anchor="middle" font-size="10" fill="var(--text-muted)">匹配度40%+履约分30%</text>
+          <rect x="436" y="332" width="88" height="18" rx="9" fill="rgba(240,151,92,0.12)"/>
+          <text x="480" y="344" text-anchor="middle" font-size="9" fill="#C87530" font-weight="600">SelectionAgent</text>
+        </g>
+
+        <!-- Sub Agent 4: Guardian — Soft Purple -->
+        <g class="arch-sub-node" onclick="showAgentDetail(3)">
+          <rect x="580" y="240" width="170" height="120" rx="16" fill="url(#subFill4)" stroke="rgba(155,89,182,0.25)" stroke-width="1.5" filter="url(#softShadow)"/>
+          <text x="665" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#7B4FA0">🛡️ 出行履约监护</text>
+          <text x="665" y="296" text-anchor="middle" font-size="11" fill="var(--text-secondary)">出行提醒·天气预警·同步子女</text>
+          <text x="665" y="316" text-anchor="middle" font-size="10" fill="var(--text-muted)">自动激活·异常预警·自动终止</text>
+          <rect x="621" y="332" width="88" height="18" rx="9" fill="rgba(155,89,182,0.1)"/>
+          <text x="665" y="344" text-anchor="middle" font-size="9" fill="#9B59B6" font-weight="600">GuardianAgent</text>
+        </g>
+
+        <!-- Sub Agent 5: Aftersale — Soft Teal -->
+        <g class="arch-sub-node" onclick="showAgentDetail(4)">
+          <rect x="760" y="240" width="170" height="120" rx="16" fill="url(#subFill5)" stroke="rgba(52,152,219,0.25)" stroke-width="1.5" filter="url(#softShadow)"/>
+          <text x="845" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#2471A3">🔧 极简售后代办</text>
+          <text x="845" y="296" text-anchor="middle" font-size="11" fill="var(--text-secondary)">口述诉求·自动识别·代提交</text>
+          <text x="845" y="316" text-anchor="middle" font-size="10" fill="var(--text-muted)">退款/改期/投诉/咨询跟进</text>
+          <rect x="800" y="332" width="90" height="18" rx="9" fill="rgba(52,152,219,0.1)"/>
+          <text x="845" y="344" text-anchor="middle" font-size="9" fill="#2E86C1" font-weight="600">AftersaleAgent</text>
+        </g>
+
+        <!-- Connection lines from Subs to Data -->
+        <line x1="115" y1="360" x2="280" y2="440" stroke="rgba(91,141,239,0.12)" stroke-width="1"/>
+        <line x1="295" y1="360" x2="340" y2="440" stroke="rgba(126,207,181,0.12)" stroke-width="1"/>
+        <line x1="480" y1="360" x2="480" y2="440" stroke="rgba(240,151,92,0.12)" stroke-width="1"/>
+        <line x1="665" y1="360" x2="620" y2="440" stroke="rgba(155,89,182,0.12)" stroke-width="1"/>
+        <line x1="845" y1="360" x2="680" y2="440" stroke="rgba(52,152,219,0.12)" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <!-- Architecture Description -->
+    <div class="arch-desc-panel">
+      <h4>🎯 总控调度Agent（Master Orchestrator）</h4>
+      <p>总控Agent是省心旅居的全流程智能调度中枢，本身无独立业务能力，专注于<strong>意图识别与任务编排</strong>。用户通过语音或文字发起任意旅居请求后，MasterAgent在200ms内完成意图解析，自动路由到5个垂直子Agent之一，全程屏蔽底层多Agent分工细节，对用户呈现为"一个AI助手"。</p>
+      <div class="arch-stats">
+        <div class="arch-stat"><div class="num">5</div><div class="label">垂直子Agent</div></div>
+        <div class="arch-stat"><div class="num">&lt;200ms</div><div class="label">意图识别延迟</div></div>
+        <div class="arch-stat"><div class="num">100%</div><div class="label">适老化输出</div></div>
+        <div class="arch-stat"><div class="num">7</div><div class="label">强制安全规则</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4b. Orchestration Flow -->
+  <div class="orch-section">
+    <div class="orch-title">🔄 多Agent编排执行流程（点击步骤查看详情）</div>
+    <div class="orch-timeline">
+      <div class="orch-step active" onclick="showOrchDetail(0)" data-idx="0">
+        <div class="orch-connector"></div>
+        <div class="step-circle">1</div>
+        <div class="step-title">用户触发</div>
+        <div class="step-sub">语音/文字/页面入口</div>
+      </div>
+      <div class="orch-step" onclick="showOrchDetail(1)" data-idx="1">
+        <div class="orch-connector"></div>
+        <div class="step-circle">2</div>
+        <div class="step-title">意图识别</div>
+        <div class="step-sub">MasterAgent解析</div>
+      </div>
+      <div class="orch-step" onclick="showOrchDetail(2)" data-idx="2">
+        <div class="orch-connector"></div>
+        <div class="step-circle">3</div>
+        <div class="step-title">任务分发</div>
+        <div class="step-sub">路由到子Agent</div>
+      </div>
+      <div class="orch-step" onclick="showOrchDetail(3)" data-idx="3">
+        <div class="orch-connector"></div>
+        <div class="step-circle">4</div>
+        <div class="step-title">独立执行</div>
+        <div class="step-sub">RAG+规则+数据</div>
+      </div>
+      <div class="orch-step" onclick="showOrchDetail(4)" data-idx="4">
+        <div class="orch-connector"></div>
+        <div class="step-circle">5</div>
+        <div class="step-title">汇总输出</div>
+        <div class="step-sub">适老化极简呈现</div>
+      </div>
+      <div class="orch-step" onclick="showOrchDetail(5)" data-idx="5">
+        <div class="orch-connector"></div>
+        <div class="step-circle">6</div>
+        <div class="step-title">用户确认</div>
+        <div class="step-sub">微调或一键下单</div>
+      </div>
+      <div class="orch-step" onclick="showOrchDetail(6)" data-idx="6">
+        <div class="step-circle">7</div>
+        <div class="step-title">数据回流</div>
+        <div class="step-sub">画像&策略迭代</div>
+      </div>
+    </div>
+
+    <!-- Orchestration Detail Panels -->
+    <div class="orch-detail active" id="orch-detail-0">
+      <h4>Step 1: 用户触发请求</h4>
+      <p>用户可通过三种方式触发：① 语音输入（长按说话）② 文字输入（搜索栏或对话页）③ 页面入口（点击"AI助手"Banner或快捷功能按钮）。系统支持口语化、模糊化、甚至带方言口音的表达。</p>
+      <div class="detail-tags"><span class="dtag">🎙️ 语音识别</span><span class="dtag">⌨️ 文字输入</span><span class="dtag">👆 页面入口</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">王阿姨打开小程序，点击首页大Banner <strong>"AI助手帮你安排行程"</strong>，直接说：<span class="hl">"我想去贵州避暑，7天，我和老伴两个人，我血压高走不远"</span>。语音识别自动将口语化输入转为结构化需求。</div>
+      </div>
+    </div>
+    <div class="orch-detail" id="orch-detail-1">
+      <h4>Step 2: 总控Agent意图解析</h4>
+      <p>MasterAgent使用大模型语义识别，在200ms内将用户输入归类为五大场景之一。若意图不明确，弹出场景选项卡供用户选择，避免对话卡死。同时加载用户画像上下文，为后续Agent提供个性化参数。</p>
+      <div class="detail-tags"><span class="dtag">🧠 大模型语义识别</span><span class="dtag">👤 用户画像加载</span><span class="dtag">🔄 兜底策略</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">MasterAgent解析"贵州避暑+7天+2人+血压高+走不远"→ 意图：<span class="hl">行程规划</span>。同时加载画像：<strong>65岁女性、高血压、骨关节问题、体力弱、偏好慢节奏</strong>。自动路由至ItineraryAgent。</div>
+      </div>
+    </div>
+    <div class="orch-detail" id="orch-detail-2">
+      <h4>Step 3: 精准任务分发</h4>
+      <p>根据意图识别结果，MasterAgent将任务分发给对应的垂直子Agent，同时传递完整的上下文参数（用户意图、用户画像、原始输入、会话上下文）。每个子Agent独立执行，互不阻塞。</p>
+      <div class="detail-tags"><span class="dtag">📡 任务路由</span><span class="dtag">📋 上下文传递</span><span class="dtag">⚡ 并行执行</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">分发至ItineraryAgent，携带完整参数：<span class="hl">目的地=贵州、天数=7、人数=2、体力=弱、慢病=高血压</span>。ItineraryAgent收到后开始执行，无需用户重复描述需求。</div>
+      </div>
+    </div>
+    <div class="orch-detail" id="orch-detail-3">
+      <h4>Step 4: 子Agent独立执行任务</h4>
+      <p>各子Agent调用专属RAG知识库和业务规则引擎独立执行：咨询Agent检索知识库、规划Agent执行适老规则过滤、选品Agent运行评分算法、监护Agent启动时间轴、售后Agent匹配售后规则。</p>
+      <div class="detail-tags"><span class="dtag">📚 RAG知识库</span><span class="dtag">📐 规则引擎</span><span class="dtag">🔢 评分算法</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">ItineraryAgent执行：① 匹配贵州夏季适老目的地（贵阳/安顺/兴义）② <span class="hl">R-01过滤：每日≤4景点</span> ③ <span class="hl">R-07过滤：高血压→屏蔽高海拔（西江千户苗寨海拔1200m→保留，梵净山2572m→移除）</span> ④ 生成7天慢节奏行程方案</div>
+      </div>
+    </div>
+    <div class="orch-detail" id="orch-detail-4">
+      <h4>Step 5: 总控Agent汇总输出</h4>
+      <p>子Agent返回结果后，MasterAgent进行汇总和适老化包装：① 语言大白话化，无专业术语 ② 优先展示结论，次要信息折叠 ③ 提供操作卡片和一键跳转按钮 ④ 标注"AI智能推荐，可人工微调"。</p>
+      <div class="detail-tags"><span class="dtag">📝 适老化话术</span><span class="dtag">🎯 结论优先</span><span class="dtag">🔘 操作卡片</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">输出："王阿姨，给您安排了<span class="hl">7天贵州避暑行程</span>，每天最多玩4个地方，中午都安排了休息。黄果树瀑布、荔波小七孔都有平路和观光车，不用爬山。行程在这里，您看看满意不？"</div>
+      </div>
+    </div>
+    <div class="orch-detail" id="orch-detail-5">
+      <h4>Step 6: 用户确认/微调</h4>
+      <p>用户可对AI输出进行确认或微调：支持增删景点、调整天数、替换住宿套餐、修改预算区间。所有关键交易动作（如下单支付）必须用户手动确认，Agent无自主支付权限。</p>
+      <div class="detail-tags"><span class="dtag">✅ 用户确认</span><span class="dtag">🔧 支持微调</span><span class="dtag">🔒 安全约束</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">王阿姨点开行程卡："<span class="hl">第3天荔波小七孔换成西江苗寨吧，听说那边不用爬</span>"→ Agent自动校验：西江海拔1200m（通过）+ 步行<500m（通过）→ <strong>一键替换，行程自动重排</strong>。</div>
+      </div>
+    </div>
+    <div class="orch-detail" id="orch-detail-6">
+      <h4>Step 7: 数据回流与画像迭代</h4>
+      <p>用户交互数据自动回流至数据层：更新用户偏好标签、记录行为漏斗、优化推荐策略、迭代Agent规则。形成"数据→策略→体验→数据"的正向飞轮。</p>
+      <div class="detail-tags"><span class="dtag">📊 数据沉淀</span><span class="dtag">🔄 画像迭代</span><span class="dtag">📈 策略优化</span></div>
+      <div class="scenario-box">
+        <div class="sc-header"><span class="sc-badge">👤 真实场景 · 王阿姨</span></div>
+        <div class="sc-text">回流数据：偏好<span class="hl">苗族文化</span>+1、偏好<span class="hl">避暑胜地</span>+1、体力弱等级确认、行程调整行为记录。下次打开小程序，首页自动推荐<strong>云南大理慢游套餐</strong>（同属避暑+民族文化+低海拔）。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4c. Sub-Agent Internal Architectures -->
+  <div class="subagent-section">
+    <div class="subagent-tabs">
+      <button class="subagent-tab active" onclick="switchSubAgent(0)">💬 咨询问答</button>
+      <button class="subagent-tab" onclick="switchSubAgent(1)">🗺️ 行程规划</button>
+      <button class="subagent-tab" onclick="switchSubAgent(2)">🏆 选品决策</button>
+      <button class="subagent-tab" onclick="switchSubAgent(3)">🛡️ 履约监护</button>
+      <button class="subagent-tab" onclick="switchSubAgent(4)">🔧 售后代办</button>
+    </div>
+
+    <!-- Consultation Agent -->
+    <div class="subagent-detail active" id="subagent-0">
+      <div class="pipeline-container">
+        <div class="pipeline-header">
+          <div class="ph-icon icon-blue">💬</div>
+          <div class="ph-info">
+            <h4>智能咨询问答Agent</h4>
+            <p>ConsultationAgent · 基于RAG知识库的智能答疑，支持多轮追问</p>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-step"><div class="ps-num">1</div><div class="ps-content"><div class="ps-title">接收用户问题 + 画像上下文</div><div class="ps-desc">从MasterAgent获取用户原始输入、意图类别、用户画像</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">王阿姨问：<strong>"去贵州要带什么药？"</strong> → MasterAgent传入意图=咨询、画像=65岁/高血压/骨关节</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">2</div><div class="ps-content"><div class="ps-title">大模型语义清洗</div><div class="ps-desc">识别咨询意图类别（常识/规则/产品/安全/康养），纠正口语化错误，提取关键实体</div><div class="ps-tags"><span class="ps-tag blue">意图分类</span><span class="ps-tag blue">实体识别</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">意图分类=<span class="highlight">康养咨询</span>，实体提取=[贵州, 药品, 高血压]→ 匹配"出行药品准备"知识条目</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">3</div><div class="ps-content"><div class="ps-title">检索RAG知识库</div><div class="ps-desc">检索核心知识库、旅居目的地适配规则、平台交易规则、适老出行规范</div><div class="ps-tags"><span class="ps-tag green">知识检索</span><span class="ps-tag green">规则匹配</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">命中3条知识：<strong>①高血压出行必备降压药+速效救心丸 ②贵州夏季气温18-25°C需薄外套 ③高原地区血压波动提醒</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">4</div><div class="ps-content"><div class="ps-title">生成适老化答案</div><div class="ps-desc">通俗化语言，短句输出（每条≤30字），附关联产品推荐卡片</div><div class="ps-tags"><span class="ps-tag orange">大白话输出</span><span class="ps-tag orange">关联推荐</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">输出："王阿姨，去贵州记得带<strong>降压药和速效救心丸</strong>。贵州夏天凉快，18到25度，带件薄外套就行。推荐看看我们的<strong>贵州避暑7日套餐</strong>，不用爬山。"</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">5</div><div class="ps-content"><div class="ps-title">输出回答 + 追问引导</div><div class="ps-desc">返回答案给MasterAgent汇总，引导用户追问或转其他Agent</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">追问引导：<strong>"您还想了解贵州的交通还是住宿？"</strong> → 用户点击"住宿"→ 自动转SelectionAgent</div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Itinerary Agent -->
+    <div class="subagent-detail" id="subagent-1">
+      <div class="pipeline-container">
+        <div class="pipeline-header">
+          <div class="ph-icon icon-green">🗺️</div>
+          <div class="ph-info">
+            <h4>适老行程规划Agent</h4>
+            <p>ItineraryAgent · 核心功能Agent，7条强制适老规则硬约束</p>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-step"><div class="ps-num">1</div><div class="ps-content"><div class="ps-title">接收总控Agent传入的需求 + 画像</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">收到：目的地=贵州、<span class="highlight">7天、2人、体力=弱、慢病=高血压</span>、预算=中等、季节=夏季</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">2</div><div class="ps-content"><div class="ps-title">引导补全规划参数</div><div class="ps-desc">出行天数、人数、预算区间、体力等级、出行季节——全部使用选项卡形式</div><div class="ps-tags"><span class="ps-tag green">选择题交互</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">弹出选项卡：体力等级[很弱/较弱/一般/较好]→王阿姨选<strong>"很弱"</strong>；预算区间[3000-5000/5000-8000/8000+]→选<strong>"5000-8000"</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">3</div><div class="ps-content"><div class="ps-title">匹配用户历史画像标签</div><div class="ps-desc">合并用户偏好（旅居类型/季节偏好/慢病标签）</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">画像合并：<span class="highlight">避暑型+民族文化+自然风光</span>、历史偏好"安静小城"、慢病标签[高血压→过滤海拔>1500m]</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">4</div><div class="ps-content"><div class="ps-title">检索适配目的地与套餐资源</div><div class="ps-desc">加载全国旅居目的地清单及适老评级数据</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">命中目的地：贵阳（海拔1100m✅）、安顺黄果树（海拔900m✅）、西江苗寨（海拔1200m✅）、<strong>梵净山2572m❌已过滤</strong>、荔波小七孔（海拔400m✅有观光车）</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">5</div><div class="ps-content"><div class="ps-title">规则引擎过滤（强制）</div><div class="ps-desc">执行全部R-01~R-07强制规则，过滤不适老内容</div><div class="ps-tags"><span class="ps-tag red">强制规则</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">R-01：每日≤4景点→通过 ✅<br>R-02：单次步行≤500m→<span class="highlight">荔波全程观光车</span> ✅<br>R-07：高血压过滤高海拔→<span class="highlight">梵净山2572m移除</span> ✅</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">6</div><div class="ps-content"><div class="ps-title">生成完整行程方案</div><div class="ps-desc">每日行程安排（景点+住宿+用餐+休息）+ 推荐套餐 + 注意事项 + 慢病提醒</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">生成7天行程：D1贵阳休整→D2黄果树(观光车)→D3天龙屯堡→D4西江苗寨→D5镇远古城→D6荔波(观光车)→D7返程。<strong>每天含午休1小时+慢病用药提醒</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">7</div><div class="ps-content"><div class="ps-title">用户确认/微调</div><div class="ps-desc">支持增删景点、调整天数、替换住宿套餐</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">王阿姨：<strong>"D5镇远古城换成都匀吧，听说都匀不用爬"</strong>→ Agent校验：都匀海拔800m✅步行<500m✅→<span class="highlight">一键替换成功</span></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">8</div><div class="ps-content"><div class="ps-title">保存行程 / 一键关联套餐下单</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">保存行程 → 推荐<strong>"贵州7日慢游康养套餐 ¥6,800/2人"</strong>（含高铁+酒店+门票+观光车）→ 王阿姨点击"确认下单"→ 支付成功→ GuardianAgent自动激活</div></div></div></div>
+        </div>
+        <div class="rule-highlight">
+          <h5>🛡️ 7条强制适老规则（不可突破）</h5>
+          <div class="rule-list">
+            <div class="rule-item">每日游览点位 ≤ 4个</div>
+            <div class="rule-item">单次步行 ≤ 500米</div>
+            <div class="rule-item">自动过滤探险/高空/高强度</div>
+            <div class="rule-item">单日步行 &lt; 1万步</div>
+            <div class="rule-item">每日必须安排午休≥1小时</div>
+            <div class="rule-item">季节自动匹配目的地</div>
+            <div class="rule-item">慢病用户额外过滤高海拔</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selection Agent -->
+    <div class="subagent-detail" id="subagent-2">
+      <div class="pipeline-container">
+        <div class="pipeline-header">
+          <div class="ph-icon icon-orange">🏆</div>
+          <div class="ph-info">
+            <h4>智能选品决策Agent</h4>
+            <p>SelectionAgent · 多维度评分+自动不适老过滤</p>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-step"><div class="ps-num">1</div><div class="ps-content"><div class="ps-title">接收用户画像 + 搜索关键词</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">关键词="贵州避暑7天"、画像=<span class="highlight">65岁/高血压/体力弱/预算5000-8000</span></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">2</div><div class="ps-content"><div class="ps-title">构建候选产品池</div><div class="ps-desc">从商品库检索匹配关键词的产品，初步筛选</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">检索到8个贵州相关套餐：含探险徒步的3个、纯观光的5个</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">3</div><div class="ps-content"><div class="ps-title">不适老产品自动过滤</div><div class="ps-desc">屏蔽高强度探险/高空项目、商家履约分&lt;4.5、价格不透明套餐、不适合当前季节的产品</div><div class="ps-tags"><span class="ps-tag red">强制过滤</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">过滤结果：3个探险套餐❌移除 + 1个商家履约分4.2❌移除 → 剩余<strong>4个候选套餐</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">4</div><div class="ps-content"><div class="ps-title">多维度综合评分</div><div class="ps-desc">用户匹配度40% + 商家履约分30% + 季节热度20% + 用户评价10%</div><div class="ps-tags"><span class="ps-tag blue">匹配度40%</span><span class="ps-tag blue">履约分30%</span><span class="ps-tag green">热度20%</span><span class="ps-tag green">评价10%</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">评分结果：A套餐<span class="highlight">92分</span>（匹配度95+履约4.8+夏季热门+好评98%）→ B套餐85分 → C套餐78分 → D套餐71分</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">5</div><div class="ps-content"><div class="ps-title">横向比价 + AI优选结论</div><div class="ps-desc">Top3产品横向对比，给出明确推荐，降低选择焦虑</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">对比Top3：A套餐¥6,800(含观光车+慢病提醒) vs B套餐¥5,900(无观光车) vs C套餐¥7,200(价格偏高)→ <strong>AI推荐A套餐</strong>，理由："含观光车不用爬+有慢病提醒"</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">6</div><div class="ps-content"><div class="ps-title">输出优选清单 + 推荐理由</div><div class="ps-desc">返还给MasterAgent，以适老化话术呈现</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">输出："王阿姨，帮您比了4家，<span class="highlight">推荐第1名</span>，6800块两个人7天，景点都有观光车，不用走路，还有降压药提醒。您看行不行？"</div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guardian Agent -->
+    <div class="subagent-detail" id="subagent-3">
+      <div class="pipeline-container">
+        <div class="pipeline-header">
+          <div class="ph-icon icon-blue">🛡️</div>
+          <div class="ph-info">
+            <h4>出行履约监护Agent</h4>
+            <p>GuardianAgent · 订单生效自动激活，行程结束自动终止</p>
+          </div>
+        </div>
+        <div style="margin-bottom:20px">
+          <div style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text-primary)">📅 监护服务时间轴</div>
+          <div class="guardian-timeline">
+            <div class="gt-item">
+              <div class="gt-time">T+0</div>
+              <div class="gt-icon">📋</div>
+              <div class="gt-title">订单确认</div>
+              <div class="gt-desc">电子行程单推送</div>
+              <div class="gt-connector">→</div>
+            </div>
+            <div class="gt-item">
+              <div class="gt-time">T-7天</div>
+              <div class="gt-icon">📞</div>
+              <div class="gt-title">准备清单</div>
+              <div class="gt-desc">必备物品+注意事项</div>
+              <div class="gt-connector">→</div>
+            </div>
+            <div class="gt-item">
+              <div class="gt-time">T-1天</div>
+              <div class="gt-icon">🌤️</div>
+              <div class="gt-title">天气提醒</div>
+              <div class="gt-desc">预报+穿衣指南</div>
+              <div class="gt-connector">→</div>
+            </div>
+            <div class="gt-item">
+              <div class="gt-time">T-0</div>
+              <div class="gt-icon">🚗</div>
+              <div class="gt-title">出发提醒</div>
+              <div class="gt-desc">当日天气+接待信息</div>
+              <div class="gt-connector">→</div>
+            </div>
+            <div class="gt-item">
+              <div class="gt-time">入住当天</div>
+              <div class="gt-icon">🏡</div>
+              <div class="gt-title">安全入住</div>
+              <div class="gt-desc">同步子女"已入住"</div>
+              <div class="gt-connector">→</div>
+            </div>
+            <div class="gt-item">
+              <div class="gt-time">出行中</div>
+              <div class="gt-icon">🌞</div>
+              <div class="gt-title">每日推送</div>
+              <div class="gt-desc">天气+行程提醒</div>
+              <div class="gt-connector">→</div>
+            </div>
+            <div class="gt-item">
+              <div class="gt-time">行程结束</div>
+              <div class="gt-icon">✅</div>
+              <div class="gt-title">完成归档</div>
+              <div class="gt-desc">邀请评价+终止</div>
+            </div>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-step"><div class="ps-num">1</div><div class="ps-content"><div class="ps-title">订单支付成功 → 自动激活监护</div><div class="ps-desc">无需用户操作，系统自动绑定订单开始监护</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">7月1日王阿姨支付成功 → GuardianAgent自动激活，绑定订单#GZ20260710，<span class="highlight">开始T+0倒计时</span></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">2</div><div class="ps-content"><div class="ps-title">按时间轴推送关键节点提醒</div><div class="ps-desc">出行前7天→前1天→当天→入住→每日→结束</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">7月3日(T-7)：推送<strong>"准备清单：降压药、薄外套、身份证"</strong>；7月9日(T-1)：推送<strong>"贵阳明天18-24°C，建议带薄外套"</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">3</div><div class="ps-content"><div class="ps-title">实时异常监测</div><div class="ps-desc">天气突变、服务商延迟、路线变更 → 主动预警推送用户端+子女端</div><div class="ps-tags"><span class="ps-tag red">异常预警</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">7月12日荔波暴雨预警 → 主动推送：<span class="highlight">"王阿姨，明天荔波有雨，已帮您把行程调到室内景点"</span> + 同步女儿微信：<strong>"您母亲明天行程已自动调整"</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">4</div><div class="ps-content"><div class="ps-title">行程结束 → 监护自动终止</div><div class="ps-desc">推送完成通知+邀请评价，数据归档回流</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">7月17日行程结束 → 推送<strong>"王阿姨，行程圆满完成！给这次旅行打个分？"</strong>→ 数据回流：满意度5星+偏好标签更新</div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aftersale Agent -->
+    <div class="subagent-detail" id="subagent-4">
+      <div class="pipeline-container">
+        <div class="pipeline-header">
+          <div class="ph-icon icon-green">🔧</div>
+          <div class="ph-info">
+            <h4>极简售后代办Agent</h4>
+            <p>AftersaleAgent · 口述诉求，自动识别，代提交工单</p>
+          </div>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-step"><div class="ps-num">1</div><div class="ps-content"><div class="ps-title">接收总控Agent传入的诉求 + 订单信息</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">王阿姨说：<strong>"我想改一下行程，第3天不想去黄果树了，换成别的"</strong> → MasterAgent传=改期诉求+订单#GZ20260710</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">2</div><div class="ps-content"><div class="ps-title">识别售后类型</div><div class="ps-desc">退款申请 / 行程改期 / 服务投诉 / 咨询进度</div><div class="ps-tags"><span class="ps-tag blue">退款</span><span class="ps-tag blue">改期</span><span class="ps-tag orange">投诉</span><span class="ps-tag green">进度</span></div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">语义识别 → 类型=<span class="highlight">行程改期</span>，提取实体：目标=替换D3黄果树、原因=不想去</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">3</div><div class="ps-content"><div class="ps-title">加载对应售后规则</div><div class="ps-desc">查询退款政策、改期限制、投诉处理流程</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">查询规则：<strong>出行前3天可免费改期1次，超出需补差价</strong>。王阿姨提前7天改→符合免费改期条件 ✅</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">4</div><div class="ps-content"><div class="ps-title">向用户说明规则要点（简明版≤3条）</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">"王阿姨，您这次改行程<strong>不收钱</strong>，有3个可选景点替换：①天龙屯堡②青岩古镇③花溪公园，您选哪个？"</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">5</div><div class="ps-content"><div class="ps-title">引导补充必要信息（选项式）</div><div class="ps-desc">减少文字输入，使用选择题/选项卡形式</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">王阿姨点选<span class="highlight">"①天龙屯堡"</span> → 确认替换 → 不需要输入任何文字</div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">6</div><div class="ps-content"><div class="ps-title">代为填充工单 + 请用户确认</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">自动填充改期工单：订单号+改期原因+替换方案+费用0元 → <strong>王阿姨只需点"确认"</strong></div></div></div></div>
+          <div class="pipe-step"><div class="ps-num">7</div><div class="ps-content"><div class="ps-title">用户确认后提交工单 → 跟进进度 → 主动反馈</div><div class="ps-scenario"><div class="ps-sc-label">👤 王阿姨场景</div><div class="ps-sc-text">提交后2小时内：推送<span class="highlight">"改期成功！D3已换成天龙屯堡"</span> + 行程自动更新 + 同步女儿端</div></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill Preview Cards (keep existing) -->
+  <div class="skill-preview" style="max-width:1000px;margin:48px auto 0">
+    <div class="skill-card">
+      <h4>🗺️ 适老行程规划Agent <span class="sk-badge">核心能力</span></h4>
+      <div class="sk-content">
+        <strong>强制适老规则（不可突破）：</strong><br>
+        <div class="sk-rule">R-01：每日游览点位 ≤ 4个，含必要休息时段</div>
+        <div class="sk-rule">R-02：全程优先平地路线，单次步行 ≤ 500米</div>
+        <div class="sk-rule">R-03：自动过滤探险、高空、高强度运动类项目</div>
+        <div class="sk-rule">R-04：自动过滤单日步行 ≥ 1万步的方案</div>
+        <div class="sk-rule">R-05：每日必须安排午休（至少1小时）</div>
+        <br>执行流程：引导补全参数 → 匹配画像 → 检索资源 → 规则过滤 → 生成行程 → 支持微调
+      </div>
+    </div>
+    <div class="skill-card">
+      <h4>🛡️ 出行履约监护Agent <span class="sk-badge">安全闭环</span></h4>
+      <div class="sk-content">
+        <strong>监护服务时间轴：</strong><br>
+        <code>T+0</code> 订单确认 + 电子行程单<br>
+        <code>T-7天</code> 行程准备清单推送<br>
+        <code>T-1天</code> 天气预报 + 出行建议<br>
+        <code>T-0</code> 出行当日实时提醒<br>
+        <code>T进行中</code> 履约状态监控 + 异常预警<br>
+        <code>T结束</code> 监护自动终止 + 归档<br>
+        <br><strong>异常预警：</strong>天气突变、服务商延迟、路线变更 → 自动推送用户端 + 子女端
+      </div>
+    </div>
+    <div class="skill-card">
+      <h4>🎯 总控调度Agent <span class="sk-badge">调度中枢</span></h4>
+      <div class="sk-content">
+        <strong>五大场景分发规则：</strong><br>
+        「咨询/问问」→ <code>ConsultationAgent</code><br>
+        「规划/安排/行程」→ <code>ItineraryAgent</code><br>
+        「推荐/比价/哪个好」→ <code>SelectionAgent</code><br>
+        「订单/提醒/出行状态」→ <code>GuardianAgent</code><br>
+        「退款/投诉/改期」→ <code>AftersaleAgent</code><br>
+        <br><strong>兜底策略：</strong>无法识别时弹出4个标准场景选项，避免对话卡死
+      </div>
+    </div>
+    <div class="skill-card">
+      <h4>🏆 智能选品决策Agent <span class="sk-badge">降低决策</span></h4>
+      <div class="sk-content">
+        <strong>产品排序权重：</strong><br>
+        匹配度 40% + 履约分 30% + 季节热度 20% + 评价 10%<br>
+        <br><strong>不适老自动过滤：</strong><br>
+        ✓ 屏蔽高强度/高风险产品<br>
+        ✓ 剔除低口碑(评分&lt;4.5)、低履约(&lt;95%)商品<br>
+        ✓ 横向比价 + AI优选结论输出<br>
+        ✓ 给出明确推荐，降低选择焦虑
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. Product Demo ========== -->
+<section class="section" id="demo">
+  <div class="section-header">
+    <div class="tag tag-blue">05 产品演示</div>
+    <h2>小程序交互演示<br>6大场景核心卖点</h2>
+    <p class="desc">点击左侧场景标签，在手机模拟器中查看对应的页面演示与操作流程</p>
+  </div>
+
+  <div class="demo-container">
+    <!-- Phone Mockup -->
+    <div class="phone-mockup">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+
+        <!-- Screen: Home -->
+        <div class="screen-page active" id="screen-home">
+          <div class="home-header">
+            <div class="home-logo">
+              <img src="logo.png" class="home-logo-img" alt="省心旅居">
+              <div><div class="name">省心旅居</div><div class="sub">长者专属·慢享生活</div></div>
+            </div>
+            <div class="weather-chip">☀️ 28°C 深圳</div>
+          </div>
+          <div class="search-bar" onclick="switchScreen('chat')">
+            <span>🔍</span>
+            <span class="ph">说说您想去哪儿旅居...</span>
+            <span class="mic">🎙️</span>
+          </div>
+          <div class="ai-banner" onclick="switchScreen('chat')">
+            <div class="ai-av">👵<span class="dot"></span></div>
+            <div class="ai-info"><div class="ai-name">AI助手 · 小慧</div><div class="ai-desc">告诉我您的需求，我来帮您规划 ✨</div></div>
+            <div class="ai-arr">立即咨询 →</div>
+          </div>
+          <div style="padding:16px 16px 8px;font-size:16px;font-weight:700">🌞 当季推荐</div>
+          <div class="season-tags">
+            <span class="s-tag active">夏季避暑</span>
+            <span class="s-tag">冬季避寒</span>
+            <span class="s-tag">秋季赏景</span>
+            <span class="s-tag">全年宜居</span>
+          </div>
+          <div style="padding:16px 16px 8px;font-size:16px;font-weight:700">🏆 AI优选榜单</div>
+          <div class="prod-list">
+            <div class="prod-card" onclick="switchScreen('detail')">
+              <div class="img">🏔️</div>
+              <div class="info">
+                <div class="tags"><span class="tag">避暑胜地</span><span class="tag">适老认证</span><span class="tag">无障碍</span></div>
+                <div class="pname">黄山云居·8天慢游康养套餐</div>
+                <div class="pmeta">📍 安徽黄山 · 8天</div>
+                <div class="pbot"><div class="pprice"><span class="sym">¥</span>2980起</div><div class="prating">⭐ 4.9 (286评)</div></div>
+              </div>
+            </div>
+            <div class="prod-card" onclick="switchScreen('detail')">
+              <div class="img" style="background:linear-gradient(135deg,#fef3e2,#fde8d8)">🌿</div>
+              <div class="info">
+                <div class="tags"><span class="tag">温暖过冬</span><span class="tag">适老认证</span></div>
+                <div class="pname">云南大理·老城慢生活15天</div>
+                <div class="pmeta">📍 云南大理 · 15天</div>
+                <div class="pbot"><div class="pprice"><span class="sym">¥</span>4580起</div><div class="prating">⭐ 4.8 (412评)</div></div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:12px 16px;text-align:center;font-size:12px;color:var(--text-muted)">🛡️ 所有套餐均通过安全审核，适老认证有保障</div>
+        </div>
+
+        <!-- Screen: Chat -->
+        <div class="screen-page" id="screen-chat">
+          <div class="chat-header">
+            <div class="ch-av">👵</div>
+            <div class="ch-info">
+              <div class="ch-name">AI助手 · 小慧</div>
+              <div class="ch-sub"><span class="online-dot"></span>小慧在线</div>
+            </div>
+          </div>
+          <div class="chat-tools">
+            <span class="ct-btn" onclick="simulatePlanTrip()">🗺️ 规划行程</span>
+            <span class="ct-btn">🏆 推荐旅居</span>
+            <span class="ct-btn">💬 咨询问答</span>
+            <span class="ct-btn">📍 周边地图</span>
+            <span class="ct-btn">📤 分享家人</span>
+          </div>
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="msg assistant">
+              <div class="m-av">👵</div>
+              <div class="m-bubble">
+                您好！我是省心旅居AI助手小慧 🌿<br><br>我可以帮您：<br>• 规划专属旅居行程<br>• 推荐适合您的套餐<br>• 回答出行疑问<br>• 帮您下单预订
+                <div class="qr-btns">
+                  <span class="qr-btn" onclick="simulatePlanTrip()">帮我规划行程</span>
+                  <span class="qr-btn">推荐旅居套餐</span>
+                  <span class="qr-btn">我想夏天避暑</span>
+                  <span class="qr-btn">带父母去哪好</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input">
+            <div class="ci-mic">🎙️</div>
+            <input class="ci-field" placeholder="说说您的旅居需求..." id="chatInputField" onkeydown="if(event.key==='Enter')sendChatMsg()">
+            <div class="ci-send" onclick="sendChatMsg()">发送</div>
+          </div>
+        </div>
+
+        <!-- Screen: Detail -->
+        <div class="screen-page" id="screen-detail">
+          <div class="detail-cover">🏔️</div>
+          <div class="detail-body">
+            <div class="d-tags"><span class="d-tag">避暑胜地</span><span class="d-tag">适老认证</span><span class="d-tag">无障碍</span></div>
+            <div class="d-title">黄山云居·8天慢游康养套餐</div>
+            <div class="d-meta">
+              <span>📍 安徽黄山</span>
+              <span>🕐 8天</span>
+              <span>👥 适合长者</span>
+            </div>
+            <div class="d-price-block">
+              <div class="price-title">💰 透明定价（无隐形消费）</div>
+              <div class="price-row"><span>基础服务费</span><span>¥2,680</span></div>
+              <div class="price-row"><span>出行保险</span><span>¥200</span></div>
+              <div class="price-row"><span>管家服务费</span><span>¥100</span></div>
+              <div class="price-row total"><span>合计（每人）</span><span class="big">¥2,980</span></div>
+            </div>
+            <div style="padding:12px 0;font-size:15px;font-weight:700">🗺️ 行程安排（慢节奏·适老版）</div>
+            <div style="padding:10px 14px;background:var(--bg);border-radius:12px;margin-bottom:12px">
+              <div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04)"><span style="width:8px;height:8px;border-radius:50%;background:var(--mint)"></span><span style="font-size:13px"><strong>第1天</strong> 安全抵达·入住休整</span></div>
+              <div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04)"><span style="width:8px;height:8px;border-radius:50%;background:var(--mint)"></span><span style="font-size:13px"><strong>第2天</strong> 西海大峡谷慢游</span></div>
+              <div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04)"><span style="width:8px;height:8px;border-radius:50%;background:var(--mint)"></span><span style="font-size:13px"><strong>第3天</strong> 黄山温泉养生</span></div>
+              <div style="display:flex;gap:8px;align-items:center;padding:8px 0"><span style="width:8px;height:8px;border-radius:50%;background:var(--mint)"></span><span style="font-size:13px"><strong>第4天</strong> 云端徒步·轻松健行</span></div>
+            </div>
+            <div class="d-map">
+              <div class="map-placeholder">🗺️</div>
+              <div class="map-text">点击查看黄山地图位置与周边 →</div>
+            </div>
+            <div style="padding:12px 0;text-align:center;font-size:12px;color:var(--text-muted)">🔒 下单后行程信息自动同步给您的子女，全程有保障</div>
+          </div>
+          <div class="detail-bottom">
+            <div class="db-price"><span class="sym">¥</span>2,980<span class="per">/人起</span></div>
+            <div class="db-btns">
+              <span class="db-btn outline">咨询客服</span>
+              <span class="db-btn primary">立即预订</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen: Profile -->
+        <div class="screen-page" id="screen-profile">
+          <div class="profile-header">
+            <div class="pf-av">张</div>
+            <div>
+              <div class="pf-name">张大爷</div>
+              <div class="pf-tags"><span class="pf-tag">北京</span><span class="pf-tag">68岁</span><span class="pf-tag" style="background:rgba(126,207,181,0.3)">长者认证</span></div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <div class="pf-stats">
+              <div class="pf-stat"><div class="num">3</div><div class="label">出行次数</div></div>
+              <div class="pf-stat"><div class="num">860</div><div class="label">累计省钱</div></div>
+              <div class="pf-stat"><div class="num">2</div><div class="label">优惠券</div></div>
+              <div class="pf-stat"><div class="num">360</div><div class="label">积分</div></div>
+            </div>
+            <div class="pf-section">
+              <div class="sec-title">🗺️ 我的旅居档案</div>
+              <div class="pf-pref">
+                <div class="pref-item"><div class="pref-label">偏好季节</div><div class="pref-val">春季 · 秋季</div></div>
+                <div class="pref-item"><div class="pref-label">出行类型</div><div class="pref-val">休闲 · 康养</div></div>
+                <div class="pref-item"><div class="pref-label">常用天数</div><div class="pref-val">7天左右</div></div>
+                <div class="pref-item"><div class="pref-label">健康状况</div><div class="pref-val" style="color:var(--mint)">正常·可适当活动</div></div>
+              </div>
+            </div>
+            <div class="pf-section">
+              <div class="sec-title">👨‍👩‍👧 家人绑定</div>
+              <div class="pf-child">
+                <div class="ch-av">👤</div>
+                <div class="ch-info"><div class="ch-name">张小明</div><div class="ch-phone">138****6789</div></div>
+                <div class="ch-status">已绑定</div>
+              </div>
+              <button class="pf-add-child">＋ 邀请子女绑定账号</button>
+            </div>
+            <div class="pf-emergency">
+              <span class="em-icon">🆘</span>
+              <span class="em-text">紧急联系人设置</span>
+              <span class="em-arr">›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen: Orders -->
+        <div class="screen-page" id="screen-orders">
+          <div style="padding:40px 16px 12px;font-size:18px;font-weight:700">我的订单</div>
+          <div style="display:flex;gap:0;padding:0 16px 12px;border-bottom:1px solid rgba(0,0,0,0.04)">
+            <span style="flex:1;text-align:center;padding:8px;font-size:14px;font-weight:600;color:var(--brand);border-bottom:2px solid var(--brand)">出行中</span>
+            <span style="flex:1;text-align:center;padding:8px;font-size:14px;color:var(--text-muted)">待支付</span>
+            <span style="flex:1;text-align:center;padding:8px;font-size:14px;color:var(--text-muted)">已完成</span>
+          </div>
+          <div style="padding:16px">
+            <div style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)">
+              <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid rgba(0,0,0,0.04)">
+                <span style="font-size:13px;color:var(--text-muted)">订单 o20240601001</span>
+                <span style="font-size:13px;font-weight:600;color:var(--mint)">出行中</span>
+              </div>
+              <div style="display:flex;gap:12px;padding:14px">
+                <div style="width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#e8f0fe,#e8f6f0);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">🏔️</div>
+                <div style="flex:1">
+                  <div style="font-size:15px;font-weight:700;margin-bottom:4px">黄山云居·8天慢游康养套餐</div>
+                  <div style="font-size:12px;color:var(--text-muted)">📍 安徽黄山</div>
+                  <div style="font-size:12px;color:var(--text-muted)">🗓️ 2024-06-01 - 2024-06-08</div>
+                  <div style="font-size:12px;color:var(--text-muted)">👥 2人出行</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid rgba(0,0,0,0.04)">
+                <span style="font-size:15px;font-weight:700">合计 ¥5,960</span>
+                <div style="display:flex;gap:8px">
+                  <span style="padding:6px 14px;border-radius:16px;background:var(--bg);font-size:12px;font-weight:600;color:var(--brand)">查看行程</span>
+                  <span style="padding:6px 14px;border-radius:16px;background:var(--bg);font-size:12px;font-weight:600;color:var(--text-secondary)">联系商家</span>
+                </div>
+              </div>
+              <div style="padding:10px 14px;background:rgba(126,207,181,0.08);font-size:13px;color:#3BA88C;font-weight:600;text-align:center">
+                🛡️ 出行监护中 · 行程已同步子女端
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Panel -->
+    <div class="demo-panel">
+      <div class="scene-tabs">
+        <button class="scene-tab active" onclick="switchScene(0, this)">A 首页发现</button>
+        <button class="scene-tab" onclick="switchScene(1, this)">B AI规划</button>
+        <button class="scene-tab" onclick="switchScene(2, this)">C 详情地图</button>
+        <button class="scene-tab" onclick="switchScene(3, this)">D 监护体系</button>
+        <button class="scene-tab" onclick="switchScene(4, this)">E 订单监护</button>
+      </div>
+
+      <div class="scene-desc" id="sceneDesc">
+        <!-- Dynamically filled -->
+      </div>
+
+      <div class="scene-nav">
+        <button class="btn-prev" onclick="prevScene()">← 上一个</button>
+        <button class="btn-next" onclick="nextScene()">下一个场景 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== Footer ========== -->
+<section class="footer">
+  <h2>让每一位长者安心出行</h2>
+  <p>省心旅居 · 长者康养旅居小程序 V1.0</p>
+  <p class="credit">Producted by Mengting YU</p>
+  <div class="cta-row">
+    <button class="cta primary" onclick="scrollToSection('hero')">回到顶部 ↑</button>
+    <button class="cta outline" onclick="scrollToSection('agents')">查看Agent架构</button>
+  </div>
+</section>
+
+<script>
+// ========== Navigation Scroll ==========
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const map = {hero:0, background:1, painpoints:2, elements:3, agents:4, demo:5};
+  if (map[id] !== undefined) document.querySelectorAll('.nav-link')[map[id]]?.classList.add('active');
+}
+
+// Scroll spy
+const sections = ['hero','background','painpoints','elements','agents','demo'];
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY + 200;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.offsetTop <= scrollY && el.offsetTop + el.offsetHeight > scrollY) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.nav-link')[i]?.classList.add('active');
+    }
+  });
+});
+
+// ========== Phone Screen Switching ==========
+function switchScreen(name) {
+  document.querySelectorAll('.screen-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('screen-' + name)?.classList.add('active');
+  const sceneMap = { home: 0, chat: 1, detail: 2, profile: 3, orders: 4 };
+  if (sceneMap[name] !== undefined) {
+    currentScene = sceneMap[name];
+    updateSceneDesc();
+    document.querySelectorAll('.scene-tab').forEach((t, i) => {
+      t.classList.toggle('active', i === currentScene);
+    });
+  }
+}
+
+// ========== Scene Data ==========
+const scenes = [
+  {
+    title: '场景A：首页 → 零门槛发现需求',
+    screen: 'home',
+    steps: [
+      { icon: '🏠', title: '启动小程序', desc: '首页加载，品牌Logo + 天气芯片——对老人来说，出门先看天气是刚需', highlight: '天气常驻显示' },
+      { icon: '🔍', title: '对话式搜索栏', desc: '提示语"说说您想去哪儿旅居"，不是冷冰冰的关键词搜索，降低输入焦虑', highlight: '对话式搜索' },
+      { icon: '🎙️', title: '语音一键入口', desc: '搜索栏右侧独立语音按钮，薄荷绿圆形，触控区 ≥ 44pt，老人不会打字也能用', highlight: '零门槛语音' },
+      { icon: '🌞', title: '季节标签直选', desc: '老人不需要理解"筛选器"概念，点"夏天避暑"就行', highlight: '选择题代替填空题' },
+      { icon: '👵', title: 'AI助手入口', desc: '蓝绿渐变Banner，呼吸灯让老人知道——有人在等你', highlight: '呼吸灯暗示' },
+    ]
+  },
+  {
+    title: '场景B：AI对话 → 多Agent智能规划',
+    screen: 'chat',
+    steps: [
+      { icon: '👋', title: '小慧主动打招呼', desc: '4个快捷回复让老人不用想怎么开口，直接点就行', highlight: '先问后做' },
+      { icon: '📝', title: '参数表单（选择题）', desc: '天数/体力/预算全是选择题，不是填空题——体力选了"较弱"，系统就不会推荐爬山项目', highlight: '体力维度优先' },
+      { icon: '⏳', title: 'AI思考动画', desc: '三点跳动让老人知道系统在工作，不会误以为死机', highlight: '思考状态可见' },
+      { icon: '🗺️', title: '行程卡片生成', desc: '6天行程，每天≤3个活动，全是缓坡+无障碍路线', highlight: '适老规则硬约束' },
+      { icon: '🎙️', title: '语音实时识别', desc: '长按说话时显示实时识别文字，老人能看到"它听懂了"', highlight: '识别过程可见' },
+    ]
+  },
+  {
+    title: '场景C：详情 → 地图 → 分享',
+    screen: 'detail',
+    steps: [
+      { icon: '💰', title: '透明定价（核心差异化）', desc: '基础费/保险/服务费三项拆开，消除"到了再加钱"的恐惧', highlight: '价格拆分明细' },
+      { icon: '🗺️', title: '内嵌地图', desc: '不跳转第三方地图App，在详情页直接看位置，点一下放大', highlight: '零跳转地图' },
+      { icon: '📤', title: '一键分享家人', desc: '底部工具栏"分享给家人"按钮，比右上角"···→转发"少3步操作', highlight: '家人协同闭环' },
+      { icon: '🏪', title: '商家信任三要素', desc: '评分4.9 + 履约率98% + 隐形消费0——用数字建立信任', highlight: '数据化信任' },
+      { icon: '🔒', title: '安全提示常驻', desc: '"行程信息自动同步给子女"提示，建立安心感', highlight: '监护承诺可见' },
+    ]
+  },
+  {
+    title: '场景D：个人中心 → 子女绑定与监护',
+    screen: 'profile',
+    steps: [
+      { icon: '🧾', title: '旅居档案', desc: '季节偏好/出行类型/天数/健康状况——AI个性化推荐的数据基础', highlight: '健康档案驱动推荐' },
+      { icon: '👨‍👩‍👧', title: '子女绑定', desc: '微信分享邀请卡片，不需要输入手机号验证码——社交化绑定', highlight: '社交化绑定' },
+      { icon: '🆘', title: '紧急联系高优先级', desc: '独立卡片、醒目图标，2步触达——不是藏在设置里', highlight: '安全入口置顶' },
+      { icon: '📊', title: '数据统计大字版', desc: '4组数据一目了然，大字号，老人不需要放大看', highlight: '适老数据呈现' },
+      { icon: '🔐', title: '长者认证标签', desc: '"长者认证"绿色标签，建立归属感和信任感', highlight: '身份标签化' },
+    ]
+  },
+  {
+    title: '场景E：订单 → 出行监护',
+    screen: 'orders',
+    steps: [
+      { icon: '📋', title: '订单状态可视化', desc: '待支付/出行中/已完成分Tab清晰展示，老人一眼看懂', highlight: '状态一目了然' },
+      { icon: '🛡️', title: '出行监护提示', desc: '"出行监护中·行程已同步子女端"——核心安全承诺，直接展示在订单卡片上', highlight: '监护承诺即时可见' },
+      { icon: '📞', title: '一键联系商家', desc: '订单卡片底部直接"联系商家"按钮，不需要找客服入口', highlight: '减少操作步骤' },
+      { icon: '🗺️', title: '查看行程', desc: '出行中订单可直接查看完整行程单', highlight: '行程随时可查' },
+      { icon: '🔧', title: '售后入口', desc: '出行中/待支付订单提供"售后"按钮，一键发起售后', highlight: '极简售后代办' },
+    ]
+  }
+];
+
+let currentScene = 0;
+
+function switchScene(idx, el) {
+  currentScene = idx;
+  switchScreen(scenes[idx].screen);
+  updateSceneDesc();
+  document.querySelectorAll('.scene-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  else document.querySelectorAll('.scene-tab')[idx]?.classList.add('active');
+}
+
+function updateSceneDesc() {
+  const s = scenes[currentScene];
+  let html = `<h3>${s.title}</h3><ul class="step-list">`;
+  s.steps.forEach((step, i) => {
+    html += `<li class="step-item">
+      <div class="step-icon" style="background:${i%2===0?'rgba(91,141,239,0.1)':'rgba(126,207,181,0.15)'}">${step.icon}</div>
+      <div class="step-info">
+        <div class="si-title">${step.title}</div>
+        <div class="si-desc">${step.desc}</div>
+        ${step.highlight ? `<span class="si-highlight">✓ ${step.highlight}</span>` : ''}
+      </div>
+    </li>`;
+  });
+  html += '</ul>';
+  document.getElementById('sceneDesc').innerHTML = html;
+}
+
+function nextScene() {
+  if (currentScene < scenes.length - 1) switchScene(currentScene + 1);
+}
+function prevScene() {
+  if (currentScene > 0) switchScene(currentScene - 1);
+}
+
+// Init
+updateSceneDesc();
+
+// ========== Chat Simulation ==========
+function sendChatMsg() {
+  const input = document.getElementById('chatInputField');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMsg('user', text);
+  const msgs = document.getElementById('chatMsgs');
+  const thinking = document.createElement('div');
+  thinking.className = 'thinking';
+  thinking.id = 'thinking-indicator';
+  thinking.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+  msgs.appendChild(thinking);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const t = document.getElementById('thinking-indicator');
+    if (t) t.remove();
+    let reply = '';
+    if (text.includes('避暑') || text.includes('夏天')) {
+      reply = '好的！夏天避暑我推荐这几个目的地：\n\n🏔️ 黄山——平均气温18°C，8天慢游康养套餐 ¥2,980起\n🌿 云南大理——四季如春，15天慢生活 ¥4,580起\n🌊 青岛——海滨清凉，7天疗养 ¥3,280起\n\n您想去哪个目的地？我可以帮您规划详细行程 😊';
+    } else if (text.includes('规划') || text.includes('行程')) {
+      simulatePlanTrip();
+      return;
+    } else if (text.includes('推荐') || text.includes('套餐')) {
+      reply = '根据您的偏好，AI为您精选了以下旅居套餐：\n\n🏆 黄山云居·8天慢游康养套餐\n¥2,980起 | ⭐4.9 | 避暑胜地+适老认证\n\n🌿 云南大理·老城慢生活15天\n¥4,580起 | ⭐4.8 | 温暖过冬+适老认证\n\n需要我帮您查看详细行程吗？';
+    } else {
+      reply = '收到您的需求！我正在为您查询相关信息 🌿\n\n您可以告诉我：\n• 想去哪里旅居\n• 出行天数和预算\n• 体力状况如何\n\n我会为您量身推荐最适合的方案！';
+    }
+    addMsg('assistant', reply);
+  }, 1200);
+}
+
+function addMsg(role, content) {
+  const msgs = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  if (role === 'assistant') {
+    div.innerHTML = `<div class="m-av">👵</div><div class="m-bubble">${content.replace(/\n/g, '<br>')}</div>`;
+  } else {
+    div.innerHTML = `<div class="m-bubble">${content.replace(/\n/g, '<br>')}</div><div class="m-av" style="background:rgba(91,141,239,0.1)">👤</div>`;
+  }
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function simulatePlanTrip() {
+  switchScreen('chat');
+  addMsg('user', '帮我规划行程');
+  const msgs = document.getElementById('chatMsgs');
+  const thinking = document.createElement('div');
+  thinking.className = 'thinking';
+  thinking.id = 'thinking-indicator';
+  thinking.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+  msgs.appendChild(thinking);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const t = document.getElementById('thinking-indicator');
+    if (t) t.remove();
+    addMsg('assistant', '好的！为了给您规划最合适的行程，请先告诉我以下信息：');
+    setTimeout(() => {
+      const formHtml = `请填写出行信息：\n\n🗓️ 出行天数：3天 / 5天 / 7天 / 10天\n💪 体力状况：较弱·需多休息 / 正常·可适当活动\n💰 出行预算：3000元以内 / 3000-5000元 / 5000元以上\n\n<div style="margin-top:12px;padding:12px;border-radius:12px;background:var(--brand);color:#fff;text-align:center;font-weight:600;cursor:pointer" onclick="showItineraryResult()">确认，帮我规划 →</div>`;
+      addMsg('assistant', formHtml);
+    }, 500);
+  }, 1000);
+}
+
+function showItineraryResult() {
+  addMsg('user', '7天 / 体力较弱 / 3000元以内');
+  const msgs = document.getElementById('chatMsgs');
+  const thinking = document.createElement('div');
+  thinking.className = 'thinking';
+  thinking.id = 'thinking-indicator';
+  thinking.innerHTML = '<div class="td"></div><div class="td"></div><div class="td"></div>';
+  msgs.appendChild(thinking);
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const t = document.getElementById('thinking-indicator');
+    if (t) t.remove();
+    const itiHtml = `为您生成了贵州避暑7天行程方案：\n\n<div class="iti-card"><div class="iti-h">🗺️ 贵州避暑·7天慢游康养行程</div><div class="iti-day"><span class="dot"></span><strong>第1天</strong> 安全抵达贵阳·入住休整</div><div class="iti-day"><span class="dot"></span><strong>第2天</strong> 青岩古镇慢游·品贵州美食</div><div class="iti-day"><span class="dot"></span><strong>第3天</strong> 黔灵山公园·轻松观光</div><div class="iti-day"><span class="dot"></span><strong>第4天</strong> 天河潭景区·自然养生</div><div class="iti-day"><span class="dot"></span><strong>第5天</strong> 甲秀楼·黔文化体验</div><div class="iti-day"><span class="dot"></span><strong>第6天</strong> 花溪公园慢步·自由活动</div><div class="iti-day"><span class="dot"></span><strong>第7天</strong> 返程·送站服务</div><div class="iti-btns"><div class="iti-btn outline">查看完整行程</div><div class="iti-btn primary">一键预订 →</div></div></div>\n\n⚠️ 每日行程≤4点位，全程无障碍路线，已预留充足休息时段`;
+    addMsg('assistant', itiHtml);
+  }, 1500);
+}
+
+// ========== Agent Detail Modal ==========
+function showAgentDetail(idx) {
+  const names = ['智能咨询问答Agent', '适老行程规划Agent', '智能选品决策Agent', '出行履约监护Agent', '极简售后代办Agent', '总控调度Agent（Master）'];
+  const icons = ['💬', '🗺️', '🏆', '🛡️', '🔧', '🎯'];
+  const descs = [
+    '支持口语化、模糊化提问，基于RAG知识库输出标准化答案。\n\n触发：用户点击AI咨询/语音唤醒\n能力：旅居常识、平台规则、产品服务、出行安全、康养科普\n\n执行：识别意图→检索知识库→生成适老答案→关联推荐产品',
+    '严格遵循适老规则，生成慢节奏、低强度旅居行程。\n\n强制规则：每日≤4点位、步行≤500m、必须午休\n\n执行：补全参数→匹配画像→检索资源→规则过滤→生成行程→支持微调\n\n这是省心旅居最核心的功能型Agent',
+    '基于画像+预算+体力，智能筛选比价，辅助决策。\n\n排序权重：匹配度40%+履约分30%+热度20%+评价10%\n\n自动过滤：屏蔽高强度/低口碑/低履约率产品\n输出：Top3优选清单+AI推荐结论',
+    '出行全程主动监护，自动推送提醒，同步子女端。\n\n时间轴：订单确认→T-7准备→T-1天气→T0提醒→进行中监控→结束终止\n\n异常预警：天气突变/服务商延迟→推送用户+子女\n\n自动激活，行程结束自动终止',
+    '极简售后代办，用户口述诉求，自动识别+代提交。\n\n支持类型：退款申请/行程改期/服务投诉/咨询跟进\n\n执行：识别售后类型→匹配规则→填充申请→提交工单→跟进进度→主动反馈\n\n降低长者售后操作门槛',
+    '全流程智能调度中枢——意图识别、任务分发、结果汇总、异常兜底。\n\n用户唯一交互入口，屏蔽底层多Agent分工。\n\n五大场景分发规则：\n• 咨询→ConsultationAgent\n• 规划→ItineraryAgent\n• 选品→SelectionAgent\n• 监护→GuardianAgent\n• 售后→AftersaleAgent'
+  ];
+  alert(`${icons[idx]} ${names[idx]}\n\n${descs[idx]}`);
+}
+
+// ========== Orchestration Detail ==========
+function showOrchDetail(idx) {
+  document.querySelectorAll('.orch-step').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.orch-detail').forEach(d => d.classList.remove('active'));
+  document.querySelector(`.orch-step[data-idx="${idx}"]`)?.classList.add('active');
+  document.getElementById(`orch-detail-${idx}`)?.classList.add('active');
+}
+
+// ========== Sub-Agent Tab Switching ==========
+function switchSubAgent(idx) {
+  document.querySelectorAll('.subagent-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.subagent-detail').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.subagent-tab')[idx]?.classList.add('active');
+  document.getElementById(`subagent-${idx}`)?.classList.add('active');
+}
+
+// ========== Scroll Reveal ==========
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.bg-card, .pain-col, .elem-card, .sub-agent, .skill-card, .pipeline-container').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'all 0.6s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
